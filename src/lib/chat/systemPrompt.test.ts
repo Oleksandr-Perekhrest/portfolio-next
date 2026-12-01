@@ -1,0 +1,84 @@
+// outsource dependencies
+import { it, expect, describe, beforeAll } from "@jest/globals";
+
+// local dependencies
+import { techs } from "@/content/tech";
+import { projects } from "@/content/projects";
+import { buildSystemPrompt } from "./systemPrompt";
+
+let prompt: string;
+
+beforeAll(() => {
+    prompt = buildSystemPrompt();
+});
+
+describe("buildSystemPrompt", () => {
+    describe("XML section structure", () => {
+        it.each([
+            ["<rules>", "</rules>"],
+            ["<site_content>", "</site_content>"],
+            ["<cv>", "</cv>"],
+            ["<about_extended>", "</about_extended>"],
+        ])(
+            "section %s appears exactly once with its closing tag",
+            (opening, closing) => {
+                const closeCount = prompt.split(closing).length - 1;
+                expect(closeCount).toBe(1);
+
+                const openAtLineStart = (
+                    prompt.match(new RegExp(`^${opening}`, "gm")) ?? []
+                ).length;
+                expect(openAtLineStart).toBe(1);
+            },
+        );
+
+        it("sections appear in order: <rules>, <site_content>, <cv>, <about_extended>", () => {
+            const positions = [
+                "</rules>",
+                "</site_content>",
+                "</cv>",
+                "</about_extended>",
+            ].map((tag) => prompt.indexOf(tag));
+            for (let i = 1; i < positions.length; i++) {
+                expect(positions[i]).toBeGreaterThan(positions[i - 1]!);
+            }
+        });
+    });
+
+    describe("project coverage", () => {
+        it.each(projects)(
+            "project $name appears with name, repoUrl and demoUrl",
+            (project) => {
+                expect(prompt).toContain(project.name);
+                expect(prompt).toContain(project.repoUrl);
+                expect(prompt).toContain(project.demoUrl);
+            },
+        );
+    });
+
+    describe("tech coverage", () => {
+        it.each(techs)("tech $name appears", (tech) => {
+            expect(prompt).toContain(tech.name);
+        });
+    });
+
+    describe("privacy", () => {
+        it("contains no Ukrainian phone prefix (+380)", () => {
+            expect(prompt).not.toContain("+380");
+        });
+
+        it("contains no email address (@ followed by a domain)", () => {
+            expect(prompt).not.toMatch(/@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+        });
+    });
+
+    describe("rules section", () => {
+        it("mentions all three fact-source tags by name", () => {
+            const rulesContent =
+                prompt.match(/<rules>([\s\S]*?)<\/rules>/)?.[1] ?? "";
+            expect(rulesContent).toContain("<site_content>");
+            expect(rulesContent).toContain("<cv>");
+            expect(rulesContent).toContain("<about_extended>");
+        });
+    });
+});
