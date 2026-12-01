@@ -81,6 +81,7 @@ export default function Header() {
                         <div className={styles.switchWrapper}>
                             <LocaleSwitch />
                         </div>
+                        <span className={styles.divider} aria-hidden="true" />
                         <div className={styles.switchWrapper}>
                             <ThemeSwitch />
                         </div>

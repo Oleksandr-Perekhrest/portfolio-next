@@ -3,6 +3,7 @@
 $breakpoints: (
     tablet: 900px,
     mobile: 640px,
+    narrow: 360px,
 );
 
 @mixin below($name) {
