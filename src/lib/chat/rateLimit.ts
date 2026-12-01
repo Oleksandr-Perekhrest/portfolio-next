@@ -16,6 +16,55 @@ export interface ChatLimiter {
     check(ip: string): Promise<LimitResult>;
 }
 
+type Counter = {
+    limit(identifier: string): Promise<{ success: boolean; reset: number }>;
+};
+
+function retryAfterSeconds(reset: number): number {
+    return Math.max(1, Math.ceil((reset - Date.now()) / 1000));
+}
+
+export function createChatLimiter(counters: {
+    ipShort: Counter;
+    ipDaily: Counter;
+    global: Counter;
+}): ChatLimiter {
+    return {
+        async check(ip: string): Promise<LimitResult> {
+            const short = await counters.ipShort.limit(ip);
+            if (!short.success) {
+                return {
+                    ok: false,
+                    reason: "ipShort",
+                    retryAfterSeconds: retryAfterSeconds(short.reset),
+                };
+            }
+
+            const daily = await counters.ipDaily.limit(ip);
+            if (!daily.success) {
+                return {
+                    ok: false,
+                    reason: "ipDaily",
+                    retryAfterSeconds: retryAfterSeconds(daily.reset),
+                };
+            }
+
+            // The global counter is consumed only after IP checks pass, so a single abusive
+            // client cannot use up the global daily limit for everyone.
+            const global = await counters.global.limit("global");
+            if (!global.success) {
+                return {
+                    ok: false,
+                    reason: "global",
+                    retryAfterSeconds: retryAfterSeconds(global.reset),
+                };
+            }
+
+            return { ok: true };
+        },
+    };
+}
+
 function createUpstashLimiter(redis: Redis, envName: string): ChatLimiter {
     const ipShort = new Ratelimit({
         redis,
@@ -47,49 +96,7 @@ function createUpstashLimiter(redis: Redis, envName: string): ChatLimiter {
         prefix: `chat:${envName}:global`,
     });
 
-    return {
-        async check(ip: string): Promise<LimitResult> {
-            const short = await ipShort.limit(ip);
-            if (!short.success) {
-                return {
-                    ok: false,
-                    reason: "ipShort",
-                    retryAfterSeconds: Math.max(
-                        1,
-                        Math.ceil((short.reset - Date.now()) / 1000),
-                    ),
-                };
-            }
-
-            const daily = await ipDaily.limit(ip);
-            if (!daily.success) {
-                return {
-                    ok: false,
-                    reason: "ipDaily",
-                    retryAfterSeconds: Math.max(
-                        1,
-                        Math.ceil((daily.reset - Date.now()) / 1000),
-                    ),
-                };
-            }
-
-            // The global counter is consumed only after IP checks pass, so a single abusive
-            // client cannot use up the global daily limit for everyone.
-            const global = await globalDaily.limit("global");
-            if (!global.success) {
-                return {
-                    ok: false,
-                    reason: "global",
-                    retryAfterSeconds: Math.max(
-                        1,
-                        Math.ceil((global.reset - Date.now()) / 1000),
-                    ),
-                };
-            }
-
-            return { ok: true };
-        },
-    };
+    return createChatLimiter({ ipShort, ipDaily, global: globalDaily });
 }
 
 export const noopLimiter: ChatLimiter = {

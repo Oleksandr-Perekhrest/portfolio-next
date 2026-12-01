@@ -1,0 +1,67 @@
+### Valid request — expected 200
+POST http://localhost:3000/api/chat
+Content-Type: application/json
+
+{
+  "messages": [
+    {
+      "id": "msg-1",
+      "role": "user",
+      "parts": [{ "type": "text", "text": "What is his React Native experience?" }]
+    }
+  ]
+}
+
+### Invalid JSON — expected 400
+POST http://localhost:3000/api/chat
+Content-Type: application/json
+
+{ bad json
+
+### User message over 400 characters — expected 400
+POST http://localhost:3000/api/chat
+Content-Type: application/json
+
+{
+  "messages": [
+    {
+      "id": "msg-2",
+      "role": "user",
+      "parts": [{ "type": "text", "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }]
+    }
+  ]
+}
+
+### Last message from assistant (not user) — expected 400
+POST http://localhost:3000/api/chat
+Content-Type: application/json
+
+{
+  "messages": [
+    {
+      "id": "msg-3",
+      "role": "user",
+      "parts": [{ "type": "text", "text": "Tell me about his background." }]
+    },
+    {
+      "id": "msg-4",
+      "role": "assistant",
+      "parts": [{ "type": "text", "text": "He is a fullstack developer." }]
+    }
+  ]
+}
+
+### Cross-origin request — expected 403
+POST http://localhost:3000/api/chat
+Content-Type: application/json
+Origin: https://evil.example.com
+
+{
+  "messages": [
+    {
+      "id": "msg-5",
+      "role": "user",
+      "parts": [{ "type": "text", "text": "What is his React Native experience?" }]
+    }
+  ]
+}
