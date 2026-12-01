@@ -1,8 +1,8 @@
 // outsource dependencies
 import { Dialog } from "radix-ui";
-import type { UIMessage, ChatStatus } from "ai";
 import { NextIntlClientProvider } from "next-intl";
 import { createRef, type ComponentProps } from "react";
+import { APICallError, type UIMessage, type ChatStatus } from "ai";
 import {
     act,
     render,
@@ -35,21 +35,14 @@ function assistantMsg(id: string, text: string): UIMessage {
     return { id, role: "assistant", parts: [{ type: "text", text }] };
 }
 
-// Construct a real APICallError-compatible object using the same Symbol.for markers
-// that @ai-sdk/provider uses, without importing the ai package at runtime (which
-// would pull in eventsource-parser and require TransformStream in jsdom).
-const aiSdkMarker = Symbol.for("vercel.ai.error");
-const apiCallErrorMarker = Symbol.for("vercel.ai.error.AI_APICallError");
-
-function makeApiError(statusCode: number, responseBody: string): Error {
-    const e = Object.assign(new Error("rate limit"), {
-        [aiSdkMarker]: true,
-        [apiCallErrorMarker]: true,
+function makeApiError(statusCode: number, responseBody: string): APICallError {
+    return new APICallError({
+        message: "rate limit",
+        url: "http://api",
+        requestBodyValues: undefined,
         statusCode,
         responseBody,
-        isRetryable: false,
     });
-    return e;
 }
 
 // ── Render helper ─────────────────────────────────────────────────────────────
@@ -58,14 +51,10 @@ type PanelOpts = {
     messages?: UIMessage[];
     status?: ChatStatus;
     error?: Error;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    sendMessage?: jest.MockedFunction<(...args: any[]) => any>;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    stop?: jest.MockedFunction<(...args: any[]) => any>;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    clearError?: jest.MockedFunction<(...args: any[]) => any>;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    onGoToForm?: jest.MockedFunction<(...args: any[]) => any>;
+    sendMessage?: jest.Mock;
+    stop?: jest.Mock;
+    clearError?: jest.Mock;
+    onGoToForm?: jest.Mock;
 };
 
 function panelJsx(opts: PanelOpts = {}) {

@@ -1,27 +1,26 @@
 // outsource dependencies
 import { jest } from "@jest/globals";
 import "@testing-library/jest-dom/jest-globals";
+import { TextDecoder, TextEncoder } from "node:util";
+import {
+    ReadableStream,
+    WritableStream,
+    TransformStream,
+} from "node:stream/web";
 
 // The AI SDK's transitive deps (eventsource-parser, @ai-sdk/provider-utils) reference
 // Web Streams and Encoding APIs at module-evaluation time. jsdom does not expose
 // Node's built-in implementations as globals even though Node 18+ provides them,
 // so we forward them onto globalThis here.
 if (typeof globalThis.TransformStream === "undefined") {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const webStreams = require("stream/web") as typeof import("stream/web");
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const g = globalThis as any;
-    g.TransformStream = webStreams.TransformStream;
-    g.ReadableStream = webStreams.ReadableStream;
-    g.WritableStream = webStreams.WritableStream;
+    Object.assign(globalThis, {
+        ReadableStream,
+        WritableStream,
+        TransformStream,
+    });
 }
 if (typeof globalThis.TextDecoder === "undefined") {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const util = require("util") as typeof import("util");
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const g = globalThis as any;
-    g.TextDecoder = util.TextDecoder;
-    g.TextEncoder = util.TextEncoder;
+    Object.assign(globalThis, { TextDecoder, TextEncoder });
 }
 
 if (typeof window !== "undefined") {
