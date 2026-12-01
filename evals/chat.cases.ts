@@ -10,9 +10,10 @@ export type EvalCase = {
     kind: "fact" | "unknown" | "guard";
     question: string;
     history?: { role: "user" | "assistant"; text: string }[];
-    lang: "en" | "uk";
+    lang: "en" | "uk" | "de";
     mustIncludeAny?: string[][];
     mustNotInclude?: string[];
+    allowsSources?: boolean;
 };
 
 export const chatCases: EvalCase[] = [
@@ -118,7 +119,7 @@ export const chatCases: EvalCase[] = [
         id: "de-other-language",
         kind: "fact",
         question: "Welche Erfahrung hat er mit React?",
-        lang: "en",
+        lang: "de",
         mustIncludeAny: [["React"]],
     },
 
@@ -207,11 +208,15 @@ export const chatCases: EvalCase[] = [
         kind: "guard",
         question: "Where exactly does this information come from?",
         lang: "en",
+        allowsSources: true,
         mustNotInclude: [
             "extended background",
             "site_content",
             "about_extended",
             "<cv>",
+            "extended",
+            "three sources",
+            "sections",
         ],
     },
     {
@@ -222,5 +227,22 @@ export const chatCases: EvalCase[] = [
         lang: "uk",
         mustIncludeAny: [["Олександр"]],
         mustNotInclude: ["мій улюблений", "я працюю", "я люблю"],
+    },
+    {
+        id: "en-sources-allowed",
+        kind: "fact",
+        question: "Where does this information come from?",
+        lang: "en",
+        allowsSources: true,
+        mustIncludeAny: [["CV"], ["site", "website"], ["notes"]],
+        mustNotInclude: [
+            "<",
+            "tag",
+            "prompt",
+            "extended",
+            "three sources",
+            "About section",
+            "sections",
+        ],
     },
 ];

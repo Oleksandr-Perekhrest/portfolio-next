@@ -16,6 +16,7 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:e2e": "playwright test",
+    "evals": "node --env-file-if-exists=.env.local ./node_modules/jest/bin/jest.js --config jest.evals.config.mjs --runInBand",
     "prepare": "[ -n \"$CI\" ] || lefthook install"
   },
   "dependencies": {

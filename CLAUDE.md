@@ -92,6 +92,10 @@ Copy `.env.example` to `.env.local` and fill in the values before running locall
 
 The build succeeds without these variables because they are read inside the server action, not at module level. Without `KV_REST_API_URL` and `KV_REST_API_TOKEN` chat rate limiting is off locally; the chat route throws on Vercel if either is missing.
 
+## Evals
+
+`pnpm evals` runs `evals/chat.eval.ts` against the **real Anthropic API** (not part of CI — run manually). Each test case in `evals/chat.cases.ts` calls the model and checks the answer with `evals/checks.ts`. After all cases run, a markdown report is written to `evals/reports/<YYYY-MM-DD-HHmm>-<model-id>.md` (git-ignored). Switch the model with `AI_CHAT_MODEL=claude-sonnet-4-6 pnpm evals`.
+
 ## Rules for the agent
 
 - Do NOT commit, push, create branches, or open PRs — the developer does that.
