@@ -1,0 +1,350 @@
+// local dependencies
+@use "styles" as *;
+
+.root {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+// ── Header ────────────────────────────────────────────────────────────────────
+
+.header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--color-line);
+}
+
+.titles {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.title {
+    @include text(card-title);
+
+    color: var(--color-ink);
+}
+
+.subtitle {
+    @include text(small);
+
+    color: var(--color-muted);
+}
+
+.closeBtn {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--tap-target);
+    height: var(--tap-target);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    cursor: pointer;
+
+    @include focus-ring;
+
+    &:hover {
+        background: var(--color-chip);
+    }
+}
+
+// ── Log ───────────────────────────────────────────────────────────────────────
+
+.log {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-height: 0;
+    padding: var(--space-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+// Empty state
+
+.intro {
+    @include text(body);
+
+    color: var(--color-muted);
+    margin-bottom: var(--space-3);
+}
+
+.suggestions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.suggestionBtn {
+    display: block;
+    width: 100%;
+    min-height: var(--tap-target);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    background: var(--color-chip);
+    color: var(--color-ink);
+    cursor: pointer;
+    text-align: left;
+
+    @include text(small);
+    @include focus-ring;
+
+    &:hover {
+        background: var(--color-line);
+    }
+}
+
+// Messages
+
+.userRow {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.userBubble {
+    max-width: 80%;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm)
+        var(--radius-lg);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    white-space: pre-wrap;
+    word-break: break-word;
+
+    @include text(body);
+}
+
+.assistantRow {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    align-items: flex-start;
+}
+
+.assistantLabel {
+    @include text(eyebrow);
+
+    color: var(--color-muted);
+}
+
+.assistantBubble {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm) var(--radius-lg) var(--radius-lg)
+        var(--radius-lg);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+
+    @include text(body);
+}
+
+.caret {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 2px;
+    background: currentColor;
+    vertical-align: text-bottom;
+    animation: blink 1s step-end infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+        opacity: 1;
+    }
+}
+
+@keyframes blink {
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0;
+    }
+}
+
+.dots {
+    display: inline-flex;
+    gap: 3px;
+    align-items: center;
+}
+
+.dot {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    border-radius: var(--radius-full);
+    background: currentColor;
+    opacity: 0.3;
+    animation: dotPulse 1.4s ease-in-out infinite;
+
+    &:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    &:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+        opacity: 0.6;
+    }
+}
+
+@keyframes dotPulse {
+    0%,
+    80%,
+    100% {
+        opacity: 0.3;
+        transform: translateY(0);
+    }
+
+    40% {
+        opacity: 1;
+        transform: translateY(-3px);
+    }
+}
+
+// Error notice
+
+.errorNotice {
+    padding: var(--space-3);
+    border: 1px solid var(--color-error);
+    border-radius: var(--radius-sm);
+    background: var(--color-chip);
+}
+
+.errorText {
+    margin-bottom: var(--space-2);
+    color: var(--color-ink);
+
+    @include text(small);
+}
+
+.errorLinks {
+    display: flex;
+    gap: var(--space-3);
+}
+
+.errorLink {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--color-accent-text);
+    cursor: pointer;
+    text-decoration: underline;
+
+    @include text(small);
+    @include focus-ring;
+
+    &:hover {
+        opacity: 0.8;
+    }
+}
+
+// ── Footer ────────────────────────────────────────────────────────────────────
+
+.footer {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-5) var(--space-4);
+    border-top: 1px solid var(--color-line);
+}
+
+.inputRow {
+    display: flex;
+    gap: var(--space-2);
+    align-items: flex-end;
+}
+
+.inputLabel {
+    @include visually-hidden;
+}
+
+.textarea {
+    flex: 1 1 auto;
+    min-height: var(--tap-target);
+    max-height: rem(116px); // ~4 rows body + 2×var(--space-2) padding
+    padding: var(--space-2) var(--space-3);
+    overflow-y: auto;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    color: var(--color-ink);
+    resize: none;
+
+    @include text(body);
+    @include focus-ring;
+
+    &::placeholder {
+        color: var(--color-muted);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+.actionBtn {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--tap-target);
+    height: var(--tap-target);
+    border: none;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+
+    @include focus-ring;
+}
+
+.send {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+
+    &:hover:not(:disabled) {
+        background: var(--color-accent-hover);
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+}
+
+.stop {
+    border: 1px solid var(--color-line);
+    background: var(--color-chip);
+    color: var(--color-ink);
+
+    &:hover {
+        background: var(--color-line);
+    }
+}
+
+.disclaimer {
+    color: var(--color-muted);
+
+    @include text(tag);
+}

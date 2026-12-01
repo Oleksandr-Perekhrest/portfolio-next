@@ -1,6 +1,27 @@
 // outsource dependencies
 import { jest } from "@jest/globals";
 import "@testing-library/jest-dom/jest-globals";
+import { TextDecoder, TextEncoder } from "node:util";
+import {
+    ReadableStream,
+    WritableStream,
+    TransformStream,
+} from "node:stream/web";
+
+// The AI SDK's transitive deps (eventsource-parser, @ai-sdk/provider-utils) reference
+// Web Streams and Encoding APIs at module-evaluation time. jsdom does not expose
+// Node's built-in implementations as globals even though Node 18+ provides them,
+// so we forward them onto globalThis here.
+if (typeof globalThis.TransformStream === "undefined") {
+    Object.assign(globalThis, {
+        ReadableStream,
+        WritableStream,
+        TransformStream,
+    });
+}
+if (typeof globalThis.TextDecoder === "undefined") {
+    Object.assign(globalThis, { TextDecoder, TextEncoder });
+}
 
 if (typeof window !== "undefined") {
     // jsdom does not implement ResizeObserver; provide a minimal stub for Radix primitives

@@ -141,5 +141,34 @@
     "unavailable": "The form is temporarily unavailable. Message me on <link>Telegram</link>.",
     "hint": "Prefer messengers? <link>Telegram</link>",
     "close": "Close"
+  },
+  "Chat": {
+    "launcher": "Ask AI",
+    "launcherShort": "AI",
+    "launcherLabel": "Ask AI about Oleksandr",
+    "title": "Ask AI about Oleksandr",
+    "subtitle": "answers from his CV and this site",
+    "close": "Close chat",
+    "intro": "Ask about Oleksandr’s experience, projects or skills. A few ways to start:",
+    "suggestions": [
+      "What is his web development experience?",
+      "What does he do in his current job?",
+      "Why did he move into IT?"
+    ],
+    "assistantLabel": "AI",
+    "inputLabel": "Your question",
+    "placeholder": "Type a question…",
+    "unavailablePlaceholder": "Chat is temporarily unavailable",
+    "send": "Send",
+    "stop": "Stop answer",
+    "disclaimer": "The AI assistant answers from the CV and this site and can make mistakes. Conversations are not stored.",
+    "errors": {
+      "ipShort": "Too many questions in a short time. Try again in a few minutes or write to Oleksandr directly.",
+      "ipDaily": "You’ve reached today’s question limit. Write to Oleksandr via the form or on Telegram.",
+      "global": "The chat has reached today’s limit. Write to Oleksandr via the form or on Telegram.",
+      "generic": "The assistant is unavailable right now. Try again later or write to Oleksandr directly."
+    },
+    "toForm": "Go to form",
+    "telegram": "Telegram"
   }
 }

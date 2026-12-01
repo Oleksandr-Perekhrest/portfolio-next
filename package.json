@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@ai-sdk/anthropic": "4.0.105",
+    "@ai-sdk/react": "4.0.177",
     "@hookform/resolvers": "^7.0.0",
     "@upstash/ratelimit": "2.2.1",
     "@upstash/redis": "1.41.0",

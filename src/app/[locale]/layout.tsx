@@ -9,6 +9,7 @@ import { siteUrl } from "@/lib/site";
 import { routing } from "@/i18n/routing";
 import styles from "./layout.module.scss";
 import { themeScript } from "@/lib/theme";
+import AiChat from "@/components/AiChat/AiChat";
 import { geistSans, geistMono } from "@/app/fonts";
 import Footer from "@/components/layout/Footer/Footer";
 import Header from "@/components/layout/Header/Header";
@@ -97,6 +98,7 @@ export default async function LocaleLayout({
                         {children}
                     </main>
                     <Footer />
+                    <AiChat />
                 </NextIntlClientProvider>
             </body>
         </html>
