@@ -1,6 +1,6 @@
 // outsource dependencies
 import { it, expect, describe, afterEach } from "@jest/globals";
-import { screen, cleanup, fireEvent } from "@testing-library/react";
+import { screen, within, cleanup, fireEvent } from "@testing-library/react";
 
 // local dependencies
 import en from "../../../../messages/en.json";
@@ -40,6 +40,14 @@ const P2: Project = {
     demo: { kind: "live", url: "https://fixture-two.example.com" },
     stack: ["React", "RTK Query"],
     image: "/projects/inventory.webp",
+};
+const P3: Project = {
+    id: "cookalong",
+    name: "fixture-app-three",
+    repoUrl: "https://github.com/testuser/fixture-app-three",
+    demo: { kind: "apk", url: "https://example.com/releases/latest" },
+    stack: ["React Native", "MobX"],
+    image: "/projects/cookalong.webp",
 };
 
 // Helper: click Next n times
@@ -305,5 +313,78 @@ describe("ProjectGallery – fixtures", () => {
         expect(
             screen.getByText(uk.Experience.personalBadge),
         ).toBeInTheDocument();
+    });
+});
+
+// ── Demo kind (live vs apk) ───────────────────────────────────────────────────
+describe("ProjectGallery – demo kind (live vs apk)", () => {
+    afterEach(cleanup);
+
+    it("apk slide: primary link says 'Android APK' with P3 url; no 'Live demo' link in that slide", () => {
+        renderWithIntl(
+            <ProjectGallery commercialItems={[]} personalProjects={[P1, P3]} />,
+        );
+        // Navigate to P3 (apk), which is slide 2
+        fireEvent.click(screen.getByRole("button", { name: "Next project" }));
+        const heading = screen.getByRole("heading", { name: P3.name });
+        const activeSlide = heading.parentElement;
+        expect(activeSlide).not.toBeNull();
+        if (activeSlide) {
+            const link = within(activeSlide).getByRole("link", {
+                name: "Android APK (opens in a new tab)",
+            });
+            expect(link).toHaveAttribute("href", P3.demo.url);
+            expect(
+                within(activeSlide).queryByRole("link", { name: /Live demo/ }),
+            ).not.toBeInTheDocument();
+        }
+    });
+
+    it("live slide: primary link says 'Live demo' with P1 url (control — label changes between slides)", () => {
+        renderWithIntl(
+            <ProjectGallery commercialItems={[]} personalProjects={[P1, P3]} />,
+        );
+        // First slide is P1 (live)
+        const heading = screen.getByRole("heading", { name: P1.name });
+        const activeSlide = heading.parentElement;
+        expect(activeSlide).not.toBeNull();
+        if (activeSlide) {
+            const link = within(activeSlide).getByRole("link", {
+                name: "Live demo (opens in a new tab)",
+            });
+            expect(link).toHaveAttribute("href", P1.demo.url);
+        }
+    });
+
+    it("UK locale: live slide uses uk.Experience.demo.live; apk slide uses uk.Experience.demo.apk", () => {
+        renderWithIntl(
+            <ProjectGallery commercialItems={[]} personalProjects={[P1, P3]} />,
+            { locale: "uk" },
+        );
+        // Live slide (P1) is first — check live label
+        const liveHeading = screen.getByRole("heading", { name: P1.name });
+        const liveSlide = liveHeading.parentElement;
+        expect(liveSlide).not.toBeNull();
+        if (liveSlide) {
+            expect(
+                within(liveSlide).getByRole("link", {
+                    name: new RegExp(uk.Experience.demo.live),
+                }),
+            ).toBeInTheDocument();
+        }
+        // Navigate to apk slide (P3)
+        fireEvent.click(
+            screen.getByRole("button", { name: uk.Experience.nextProject }),
+        );
+        const apkHeading = screen.getByRole("heading", { name: P3.name });
+        const apkSlide = apkHeading.parentElement;
+        expect(apkSlide).not.toBeNull();
+        if (apkSlide) {
+            expect(
+                within(apkSlide).getByRole("link", {
+                    name: new RegExp(uk.Experience.demo.apk),
+                }),
+            ).toBeInTheDocument();
+        }
     });
 });

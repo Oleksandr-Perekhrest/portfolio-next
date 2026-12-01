@@ -61,6 +61,28 @@ describe("buildSystemPrompt", () => {
                 })),
             ).toEqual([]);
         });
+
+        it("precondition: at least one live project and at least one apk project exist", () => {
+            expect(projects.some((p) => p.demo.kind === "live")).toBe(true);
+            expect(projects.some((p) => p.demo.kind === "apk")).toBe(true);
+        });
+
+        it("every live project appears in the prompt as 'Live demo: <url>'", () => {
+            const liveProjects = projects.filter((p) => p.demo.kind === "live");
+            for (const p of liveProjects) {
+                expect(prompt).toContain(`Live demo: ${p.demo.url}`);
+            }
+        });
+
+        it("every apk project appears as 'Android APK (no web demo): <url>' and NOT as 'Live demo: <url>'", () => {
+            const apkProjects = projects.filter((p) => p.demo.kind === "apk");
+            for (const p of apkProjects) {
+                expect(prompt).toContain(
+                    `Android APK (no web demo): ${p.demo.url}`,
+                );
+                expect(prompt).not.toContain(`Live demo: ${p.demo.url}`);
+            }
+        });
     });
 
     describe("tech coverage", () => {
