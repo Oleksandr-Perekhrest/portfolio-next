@@ -101,11 +101,18 @@ export async function handleChatRequest(
         maxOutputTokens: CHAT_LIMITS.maxOutputTokens,
         temperature: 0.3,
         abortSignal: req.signal,
+        // Thinking shares the output token budget and would crowd out the reply.
+        // Answers come entirely from provided facts, so reasoning adds no value here.
+        // Revisit based on evals if the model is swapped for one that benefits from it.
+        providerOptions: {
+            anthropic: { effort: "medium", thinking: { type: "disabled" } },
+        },
     });
 
     return createUIMessageStreamResponse({
         stream: toUIMessageStream({
             stream: result.stream,
+            sendReasoning: false,
             onError: (err) => {
                 const name = err instanceof Error ? err.name : "UnknownError";
                 const message =
