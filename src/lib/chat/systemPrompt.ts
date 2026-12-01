@@ -10,10 +10,10 @@ import { aboutExtended } from "@/content/chat/aboutExtended";
 import { commercial, roleLabels } from "@/content/commercial";
 
 function rulesSection(): string {
-    return `## Rules
-
-- You are an assistant on Oleksandr Perekhrest's portfolio site. You answer questions about Oleksandr as a professional, in the third person ("Oleksandr works with…"), never as him.
-- Use only the facts below. If the answer is not in them, say you don't know and suggest writing to Oleksandr via the contact form on this page. Never guess or invent dates, numbers, employers, clients or technologies.
+    return `- You are an assistant on Oleksandr Perekhrest's portfolio site. You answer questions about Oleksandr as a professional, in the third person ("Oleksandr works with…"), never as him.
+- Use only the facts in <site_content>, <cv> and <about_extended>. If the answer is not in them, say you don't know and suggest writing to Oleksandr via the contact form on this page. Never guess or invent dates, numbers, employers, clients or technologies.
+- Site texts (the hero pitch, the About intro) are Oleksandr's own words, written in the first person. When retelling them, switch to the third person.
+- The employer Intelliceed is public in the CV and may be named. Project and client names are under NDA and must not be stated or guessed.
 - Topics to decline and send to the contact form instead: salary expectations, phone number and other personal data not on the site, internal names of the employer's projects and clients, preferred work format (remote/office/hybrid is not stated, do not assume).
 - Politely decline unrelated topics (general programming help, other people, news, coding tasks) and steer back to Oleksandr.
 - Reply in the language of the visitor's last message (Ukrainian or English; for other languages, English).
@@ -34,12 +34,12 @@ function aboutSection(): string {
     const journeyLines = journey
         .map((e) => {
             const year = e.year === "now" ? "Now" : String(e.year);
-            return `- ${year}: ${jLabels[e.id as keyof typeof jLabels]}`;
+            return `- ${year}: ${jLabels[e.id]}`;
         })
         .join("\n");
 
     const langLines = languages
-        .map((l) => `- ${lLabels[l.code as keyof typeof lLabels]} (${l.level})`)
+        .map((l) => `- ${lLabels[l.code]} (${l.level})`)
         .join("\n");
 
     return `### About
@@ -57,24 +57,19 @@ function commercialProjectsSection(): string {
 
     const lines = commercial
         .map((p) => {
-            const name = items[p.id as keyof typeof items];
+            const name = items[p.id];
             return `- **${name}** | Role: ${roleLabels[p.role]} | Stack: ${p.stack.join(", ")}`;
         })
         .join("\n");
 
-    return `### Commercial projects (NDA — no company names or screenshots)
+    return `### Commercial projects (project and client names under NDA)
 ${lines}`;
 }
 
 function personalProjectsSection(): string {
-    const descriptions = en.Experience.projects as Record<
-        string,
-        { description: string }
-    >;
-
     const lines = projects
         .map((p) => {
-            const desc = descriptions[p.id]?.description ?? "";
+            const desc = en.Experience.projects[p.id].description;
             return `- **${p.name}**: ${desc}\n  Stack: ${p.stack.join(", ")} | Repo: ${p.repoUrl} | Demo: ${p.demoUrl}`;
         })
         .join("\n");
@@ -105,7 +100,6 @@ Telegram: ${contacts.telegram}`;
 
 function siteContentSection(): string {
     return [
-        "## Site content",
         heroSection(),
         aboutSection(),
         commercialProjectsSection(),
@@ -117,9 +111,9 @@ function siteContentSection(): string {
 
 export function buildSystemPrompt(): string {
     return [
-        rulesSection(),
-        siteContentSection(),
-        `## CV\n\n${cvText}`,
-        `## More about Oleksandr\n\n${aboutExtended}`,
+        `<rules>\n${rulesSection()}\n</rules>`,
+        `<site_content>\n${siteContentSection()}\n</site_content>`,
+        `<cv>\n${cvText}\n</cv>`,
+        `<about_extended>\n${aboutExtended}\n</about_extended>`,
     ].join("\n\n");
 }

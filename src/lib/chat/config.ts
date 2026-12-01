@@ -14,6 +14,6 @@ export const CHAT_LIMITS = {
 export const DEFAULT_CHAT_MODEL = "claude-haiku-5-5";
 
 export function getChatModelId(): string {
-    const env = process.env.AI_CHAT_MODEL;
+    const env = process.env.AI_CHAT_MODEL?.trim();
     return env && env.length > 0 ? env : DEFAULT_CHAT_MODEL;
 }

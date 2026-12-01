@@ -5,27 +5,27 @@ import type { UIMessage } from "ai";
 // local dependencies
 import { CHAT_LIMITS } from "./config";
 
-const textPartSchema = z
-    .object({ type: z.literal("text"), text: z.string() })
-    .passthrough();
+const textPartSchema = z.looseObject({
+    type: z.literal("text"),
+    text: z.string(),
+});
 
-const otherPartSchema = z.object({ type: z.string() }).passthrough();
+// Rejects type "text" so { type:"text", text:123 } fails both branches of the union.
+const otherPartSchema = z.looseObject({
+    type: z.string().refine((t) => t !== "text"),
+});
 
 const partSchema = z.union([textPartSchema, otherPartSchema]);
 
-function joinText(parts: Array<{ type: string }>): string {
+function joinText(parts: Array<z.infer<typeof partSchema>>): string {
     return parts
-        .filter((p) => p.type === "text")
-        .map((p) =>
-            typeof (p as Record<string, unknown>)["text"] === "string"
-                ? ((p as Record<string, unknown>)["text"] as string)
-                : "",
-        )
+        .filter((p): p is z.infer<typeof textPartSchema> => p.type === "text")
+        .map((p) => p.text)
         .join("");
 }
 
 const userMessageSchema = z
-    .object({
+    .looseObject({
         id: z.string(),
         role: z.literal("user"),
         parts: z.array(partSchema).min(1).max(20),
@@ -40,7 +40,7 @@ const userMessageSchema = z
     });
 
 const assistantMessageSchema = z
-    .object({
+    .looseObject({
         id: z.string(),
         role: z.literal("assistant"),
         parts: z.array(partSchema).min(1).max(20),
@@ -59,6 +59,8 @@ const messageSchema = z.discriminatedUnion("role", [
     assistantMessageSchema,
 ]);
 
+export type ChatRequestMessage = z.infer<typeof messageSchema>;
+
 export const chatRequestSchema = z.object({
     messages: z
         .array(messageSchema)
@@ -71,12 +73,18 @@ export const chatRequestSchema = z.object({
         }),
 });
 
-export function toChatHistory(messages: UIMessage[]): UIMessage[] {
-    const windowed = messages.slice(-CHAT_LIMITS.historyWindow);
+// Drop empties before windowing so the window always captures the last N real messages;
+// then drop leading non-user messages so the history always starts with a user turn.
+export function toChatHistory(messages: ChatRequestMessage[]): UIMessage[] {
+    const withText = messages.filter(
+        (m) => joinText(m.parts).trim().length > 0,
+    );
+    const windowed = withText.slice(-CHAT_LIMITS.historyWindow);
     const firstUser = windowed.findIndex((m) => m.role === "user");
     const trimmed = firstUser === -1 ? [] : windowed.slice(firstUser);
     return trimmed.map((msg) => ({
-        ...msg,
-        parts: msg.parts.filter((p) => p.type === "text"),
+        id: msg.id,
+        role: msg.role,
+        parts: [{ type: "text" as const, text: joinText(msg.parts).trim() }],
     }));
 }
