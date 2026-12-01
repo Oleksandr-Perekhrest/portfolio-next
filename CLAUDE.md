@@ -81,12 +81,16 @@ Skip a script only if it does not exist yet, and say so in the report.
 
 Copy `.env.example` to `.env.local` and fill in the values before running locally.
 
-| Variable           | Description                                    |
-| ------------------ | ---------------------------------------------- |
-| `RESEND_API_KEY`   | Resend API key for sending contact form emails |
-| `CONTACT_TO_EMAIL` | Recipient address for contact form submissions |
+| Variable            | Description                                                     |
+| ------------------- | --------------------------------------------------------------- |
+| `RESEND_API_KEY`    | Resend API key for sending contact form emails                  |
+| `CONTACT_TO_EMAIL`  | Recipient address for contact form submissions                  |
+| `ANTHROPIC_API_KEY` | Anthropic API key for the AI chat feature                       |
+| `AI_CHAT_MODEL`     | Optional; Claude model ID for chat (default `claude-haiku-5-5`) |
+| `KV_REST_API_URL`   | Upstash Redis REST URL (set by Vercel Upstash integration)      |
+| `KV_REST_API_TOKEN` | Upstash Redis REST token (set by Vercel Upstash integration)    |
 
-The build succeeds without these variables because they are read inside the server action, not at module level.
+The build succeeds without these variables because they are read inside the server action, not at module level. Without `KV_REST_API_URL` and `KV_REST_API_TOKEN` chat rate limiting is off locally; the chat route throws on Vercel if either is missing.
 
 ## Rules for the agent
 
