@@ -58,7 +58,10 @@
     "projectCounter": "Project <counter>{current} / {total}</counter>",
     "prevProject": "Previous project",
     "nextProject": "Next project",
-    "demo": "Live demo",
+    "demo": {
+      "live": "Live demo",
+      "apk": "Android APK"
+    },
     "github": "GitHub",
     "more": "+ {count} more",
     "showAll": "Show all {area} technologies",
@@ -72,6 +75,10 @@
       "inventory": {
         "description": "Warehouse admin SPA: React 19 and Vite, Redux Toolkit with RTK Query, drag-and-drop category tree, multi-step receiving wizard. MSW-mocked API, unit and E2E tests, deployed to Vercel.",
         "imageAlt": "Inventory Manager catalog with the category tree and products table"
+      },
+      "cookalong": {
+        "description": "Cookalong, a kitchen helper on bare React Native and MobX: cooking mode, background timers, recipe wizard. Jest and Maestro tests, APK built in CI.",
+        "imageAlt": "Cookalong screens: recipe list, recipe with servings control, and cooking mode with a timer"
       }
     },
     "commercial": {

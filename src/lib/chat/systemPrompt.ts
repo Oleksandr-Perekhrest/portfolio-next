@@ -74,7 +74,11 @@ function personalProjectsSection(): string {
     const lines = projects
         .map((p) => {
             const desc = en.Experience.projects[p.id].description;
-            return `- **${p.name}**: ${desc}\n  Stack: ${p.stack.join(", ")} | Repo: ${p.repoUrl} | Demo: ${p.demoUrl}`;
+            const demoLabel =
+                p.demo.kind === "live"
+                    ? `Live demo: ${p.demo.url}`
+                    : `Android APK (no web demo): ${p.demo.url}`;
+            return `- **${p.name}**: ${desc}\n  Stack: ${p.stack.join(", ")} | Repo: ${p.repoUrl} | ${demoLabel}`;
         })
         .join("\n");
 

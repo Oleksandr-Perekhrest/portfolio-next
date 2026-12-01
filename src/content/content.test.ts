@@ -1,4 +1,6 @@
 // outsource dependencies
+import fs from "fs";
+import path from "path";
 import { it, expect, describe } from "@jest/globals";
 
 // local dependencies
@@ -55,6 +57,23 @@ describe("languages message key parity", () => {
         for (const lang of languages) {
             expect(enLangs[lang.code]).toBeDefined();
             expect(ukLangs[lang.code]).toBeDefined();
+        }
+    });
+});
+
+describe("Experience.demo key parity", () => {
+    it("en.json and uk.json have the same keys under Experience.demo", () => {
+        const enKeys = Object.keys(en.Experience.demo).sort();
+        const ukKeys = Object.keys(uk.Experience.demo).sort();
+        expect(enKeys).toEqual(ukKeys);
+    });
+});
+
+describe("project images", () => {
+    it("every project image exists in public/", () => {
+        for (const project of projects) {
+            const fullPath = path.join(process.cwd(), "public", project.image);
+            expect(fs.existsSync(fullPath)).toBe(true);
         }
     });
 });
