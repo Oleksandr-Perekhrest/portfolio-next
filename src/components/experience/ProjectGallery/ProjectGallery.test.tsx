@@ -29,7 +29,7 @@ const P1: Project = {
     id: "authkit",
     name: "fixture-app-one",
     repoUrl: "https://github.com/testuser/fixture-app-one",
-    demoUrl: "https://fixture-one.example.com",
+    demo: { kind: "live", url: "https://fixture-one.example.com" },
     stack: ["Next.js", "Express"],
     image: "/projects/authkit.webp",
 };
@@ -37,7 +37,7 @@ const P2: Project = {
     id: "inventory",
     name: "fixture-app-two",
     repoUrl: "https://github.com/testuser/fixture-app-two",
-    demoUrl: "https://fixture-two.example.com",
+    demo: { kind: "live", url: "https://fixture-two.example.com" },
     stack: ["React", "RTK Query"],
     image: "/projects/inventory.webp",
 };
@@ -243,7 +243,7 @@ describe("ProjectGallery – fixtures", () => {
         const link = screen.getByRole("link", {
             name: "Live demo (opens in a new tab)",
         });
-        expect(link).toHaveAttribute("href", P1.demoUrl);
+        expect(link).toHaveAttribute("href", P1.demo.url);
         expect(link).toHaveAttribute("target", "_blank");
         expect(link).toHaveAttribute("rel", "noopener noreferrer");
     });

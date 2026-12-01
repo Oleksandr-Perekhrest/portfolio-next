@@ -46,18 +46,18 @@ describe("buildSystemPrompt", () => {
     });
 
     describe("project coverage", () => {
-        it("all projects appear with name, repoUrl, and demoUrl", () => {
+        it("all projects appear with name, repoUrl, and demo url", () => {
             const missing = projects.filter(
                 (p) =>
                     !prompt.includes(p.name) ||
                     !prompt.includes(p.repoUrl) ||
-                    !prompt.includes(p.demoUrl),
+                    !prompt.includes(p.demo.url),
             );
             expect(
                 missing.map((p) => ({
                     name: p.name,
                     repoUrl: p.repoUrl,
-                    demoUrl: p.demoUrl,
+                    demoUrl: p.demo.url,
                 })),
             ).toEqual([]);
         });

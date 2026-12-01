@@ -212,12 +212,12 @@ export default function ProjectGallery({
                             <div className={styles.bottomRow}>
                                 <div className={styles.links}>
                                     <ButtonLink
-                                        href={project.demoUrl}
+                                        href={project.demo.url}
                                         variant="inverse"
                                         size="sm"
                                         external
                                     >
-                                        {t("demo")}
+                                        {t(`demo.${project.demo.kind}`)}
                                     </ButtonLink>
                                     <ButtonLink
                                         href={project.repoUrl}

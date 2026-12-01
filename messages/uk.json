@@ -58,7 +58,10 @@
     "projectCounter": "Проєкт <counter>{current} / {total}</counter>",
     "prevProject": "Попередній проєкт",
     "nextProject": "Наступний проєкт",
-    "demo": "Демо",
+    "demo": {
+      "live": "Демо",
+      "apk": "Android APK"
+    },
     "github": "GitHub",
     "more": "+ ще {count}",
     "showAll": "Показати всі {area}-технології",
@@ -72,6 +75,10 @@
       "inventory": {
         "description": "SPA-адмінка складу: React 19 і Vite, Redux Toolkit з RTK Query, дерево категорій з drag-and-drop, багатокроковий wizard приймання. API замокано через MSW, unit- та E2E-тести, деплой на Vercel.",
         "imageAlt": "Каталог Inventory Manager з деревом категорій і таблицею товарів"
+      },
+      "cookalong": {
+        "description": "Cookalong — кухонний помічник на bare React Native і MobX: режим готування, таймери у фоні, wizard рецепта. Тести на Jest і Maestro, APK збирається в CI.",
+        "imageAlt": "Екрани Cookalong: список рецептів, рецепт із вибором кількості порцій і режим готування з таймером"
       }
     },
     "commercial": {
