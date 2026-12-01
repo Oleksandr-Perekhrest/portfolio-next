@@ -5,14 +5,11 @@ import {
     expect,
     describe,
     afterEach,
-    beforeAll,
     beforeEach,
 } from "@jest/globals";
 
 // local dependencies
-// rateLimit.ts is loaded via dynamic import in beforeAll because @upstash/redis pulls in
-// an ESM sub-dependency (uncrypto) that cannot be statically required by Jest's transform.
-import type * as RateLimitModule from "./rateLimit";
+import { getClientIp, createChatLimiter } from "./rateLimit";
 
 type FakeResult = { success: boolean; reset: number };
 
@@ -27,22 +24,6 @@ function makeCounter(result: FakeResult) {
 }
 
 const IP = "1.2.3.4";
-
-let createChatLimiter: (typeof RateLimitModule)["createChatLimiter"];
-let getClientIp: (typeof RateLimitModule)["getClientIp"];
-
-beforeAll(async () => {
-    jest.mock("@upstash/redis", () => ({ Redis: class {} }));
-    jest.mock("@upstash/ratelimit", () => ({
-        Ratelimit: Object.assign(class {}, {
-            slidingWindow: () => null,
-            fixedWindow: () => null,
-        }),
-    }));
-    const mod = await import("./rateLimit");
-    createChatLimiter = mod.createChatLimiter;
-    getClientIp = mod.getClientIp;
-});
 
 describe("createChatLimiter", () => {
     describe("all pass", () => {

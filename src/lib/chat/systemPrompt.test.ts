@@ -46,19 +46,27 @@ describe("buildSystemPrompt", () => {
     });
 
     describe("project coverage", () => {
-        it.each(projects)(
-            "project $name appears with name, repoUrl and demoUrl",
-            (project) => {
-                expect(prompt).toContain(project.name);
-                expect(prompt).toContain(project.repoUrl);
-                expect(prompt).toContain(project.demoUrl);
-            },
-        );
+        it("all projects appear with name, repoUrl, and demoUrl", () => {
+            const missing = projects.filter(
+                (p) =>
+                    !prompt.includes(p.name) ||
+                    !prompt.includes(p.repoUrl) ||
+                    !prompt.includes(p.demoUrl),
+            );
+            expect(
+                missing.map((p) => ({
+                    name: p.name,
+                    repoUrl: p.repoUrl,
+                    demoUrl: p.demoUrl,
+                })),
+            ).toEqual([]);
+        });
     });
 
     describe("tech coverage", () => {
-        it.each(techs)("tech $name appears", (tech) => {
-            expect(prompt).toContain(tech.name);
+        it("all techs appear by name", () => {
+            const missing = techs.filter((t) => !prompt.includes(t.name));
+            expect(missing.map((t) => t.name)).toEqual([]);
         });
     });
 
