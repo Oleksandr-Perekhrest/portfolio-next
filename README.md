@@ -152,13 +152,15 @@ Add an entry to [src/content/tech.ts](src/content/tech.ts):
      id: "myRepo",
      name: "my-repo-name",
      repoUrl: "https://github.com/...",
-     demoUrl: "https://...",
+     demo: { kind: "live", url: "https://..." },
      stack: ["Next.js", "PostgreSQL"],
      image: "/projects/my-repo.webp",
    }
    ```
 
-3. Add a screenshot to `public/projects/` — **1280 × 800 px, WebP, 16:10, light theme** (`my-repo.webp`).
+   `demo.kind` is `"live"` for a web demo or `"apk"` for a downloadable Android build (link to the latest GitHub release); the button label comes from `Experience.demo.<kind>` in both message files, and the chat system prompt labels the link by kind.
+
+3. Add a screenshot to `public/projects/` — **1280 × 800 px, WebP, 16:10, light theme** (`my-repo.webp`). For a mobile app, compose 2–3 portrait screenshots side by side on a 1280 × 800 canvas.
 
 4. Add a description and image alt text in both message files under `Experience.projects.<id>`:
 
