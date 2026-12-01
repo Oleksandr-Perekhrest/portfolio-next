@@ -255,33 +255,19 @@ describe("Success", () => {
     });
 
     it("only last CHAT_LIMITS.historyWindow non-empty messages reach the model", async () => {
+        // Use all-user messages so the window boundary never lands on an assistant
+        // message (toChatHistory trims leading non-user messages after windowing).
         const total = CHAT_LIMITS.historyWindow + 2;
-        const messages: Array<{
-            id: string;
-            role: string;
-            parts: Array<{ type: string; text: string }>;
-        }> = [];
-        for (let i = 0; i < total; i++) {
-            messages.push({
-                id: `m${i}`,
-                role: i % 2 === 0 ? "user" : "assistant",
-                parts: [{ type: "text", text: `msg-${i}` }],
-            });
-        }
-        if (messages.at(-1)?.role !== "user") {
-            messages.push({
-                id: `m${total}`,
-                role: "user",
-                parts: [{ type: "text", text: "final" }],
-            });
-        }
+        const messages = Array.from({ length: total }, (_, i) => ({
+            id: `m${i}`,
+            role: "user" as const,
+            parts: [{ type: "text", text: `text-${i}` }],
+        }));
         const { limiter } = makeLimiter({ ok: true });
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        let capturedPrompt: any[] = [];
+        let capturedPrompt: Array<{ role: string; content: unknown }> = [];
         const model = new MockLanguageModelV4({
             doStream: async (opts) => {
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                capturedPrompt = opts.prompt as any[];
+                capturedPrompt = opts.prompt as typeof capturedPrompt;
                 return { stream: successStream() };
             },
         });
@@ -295,11 +281,23 @@ describe("Success", () => {
         );
         await res.text();
 
-        const nonSystem = (capturedPrompt as Array<{ role: string }>).filter(
-            (m) => m.role !== "system",
+        const promptText = JSON.stringify(
+            capturedPrompt.filter((m) => m.role !== "system"),
         );
-        expect(nonSystem.length).toBeLessThanOrEqual(CHAT_LIMITS.historyWindow);
-        expect(nonSystem.length).toBeLessThan(messages.length);
+
+        // Messages before the window must be absent
+        expect(promptText).not.toContain("text-0");
+        expect(promptText).not.toContain("text-1");
+
+        // Last historyWindow messages must appear in order
+        const windowStart = total - CHAT_LIMITS.historyWindow;
+        let searchFrom = 0;
+        for (let i = windowStart; i < total; i++) {
+            const text = `text-${i}`;
+            const idx = promptText.indexOf(text, searchFrom);
+            expect(idx).toBeGreaterThan(-1);
+            searchFrom = idx + text.length;
+        }
     });
 
     it("providerOptions carry thinking disabled", async () => {
