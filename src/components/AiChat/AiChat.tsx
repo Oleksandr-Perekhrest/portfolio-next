@@ -10,6 +10,7 @@ import { useTranslations } from "next-intl";
 import ChatPanel from "./ChatPanel";
 import styles from "./AiChat.module.scss";
 import { breakpoints } from "@/lib/breakpoints";
+import { openContactForm } from "@/lib/contactForm";
 
 export default function AiChat() {
     const t = useTranslations("Chat");
@@ -46,9 +47,7 @@ export default function AiChat() {
         document.getElementById("contact")?.scrollIntoView({
             behavior: prefersReducedMotion ? "instant" : "smooth",
         });
-        document
-            .querySelector<HTMLElement>("#contact button, #contact a[href]")
-            ?.focus();
+        openContactForm();
     }
 
     return (

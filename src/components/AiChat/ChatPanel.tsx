@@ -8,6 +8,7 @@ import { APICallError, type UIMessage, type ChatStatus } from "ai";
 import { useRef, useState, useEffect, type RefObject } from "react";
 
 // local dependencies
+import { CHAT_UI } from "@/lib/chat/ui";
 import styles from "./ChatPanel.module.scss";
 import { contacts } from "@/content/contacts";
 import { CHAT_LIMITS } from "@/lib/chat/config";
@@ -63,15 +64,28 @@ export default function ChatPanel({
     const [input, setInput] = useState("");
     const logRef = useRef<HTMLDivElement>(null);
 
+    // Pacing: revealAt is the timestamp after which the assistant response shows.
+    const [revealAt, setRevealAt] = useState<number | null>(null);
+
     const isStreaming = status === "submitted" || status === "streaming";
     const errorReason = getErrorReason(error);
     const isHardLimited = errorReason === "ipDaily" || errorReason === "global";
+    const showThinking = revealAt !== null && !error;
 
+    // Scroll to bottom whenever the log content changes.
     useEffect(() => {
         const log = logRef.current;
         if (!log) return;
         log.scrollTop = log.scrollHeight;
-    }, [messages, status]);
+    }, [messages, status, revealAt]);
+
+    // Pacing timer: fires when the minimum thinking window expires.
+    useEffect(() => {
+        if (revealAt === null) return;
+        const delay = Math.max(0, revealAt - Date.now());
+        const id = setTimeout(() => setRevealAt(null), delay);
+        return () => clearTimeout(id);
+    }, [revealAt]);
 
     function resizeTextarea() {
         const el = textareaRef.current;
@@ -96,6 +110,7 @@ export default function ChatPanel({
         const text = input.trim();
         if (!text || isHardLimited || isStreaming) return;
         if (error) clearError();
+        setRevealAt(Date.now() + CHAT_UI.minThinkingMs);
         sendMessage({ text });
         setInput("");
         if (textareaRef.current) {
@@ -105,6 +120,7 @@ export default function ChatPanel({
 
     function handleSuggestion(text: string) {
         if (error) clearError();
+        setRevealAt(Date.now() + CHAT_UI.minThinkingMs);
         sendMessage({ text });
     }
 
@@ -182,14 +198,17 @@ export default function ChatPanel({
                     }
 
                     if (msg.role === "assistant") {
+                        // Hide the latest assistant message during the pacing window.
+                        if (showThinking && idx === messages.length - 1)
+                            return null;
+
                         const textParts = msg.parts.filter(
                             (p) => p.type === "text",
                         );
                         const text = textParts
                             .map((p) => (p.type === "text" ? p.text : ""))
                             .join("");
-                        // Skip empty assistant messages (e.g. stopped before first token),
-                        // unless this is the message currently streaming in.
+                        // Skip empty assistant messages (stopped before first token).
                         if (!text && !isCurrentlyStreaming) return null;
                         return (
                             <div key={msg.id} className={styles.assistantRow}>
@@ -216,13 +235,17 @@ export default function ChatPanel({
                     return null;
                 })}
 
-                {status === "submitted" && (
+                {showThinking && (
                     <div className={styles.assistantRow}>
                         <span className={styles.assistantLabel}>
                             {t("assistantLabel")}
                         </span>
                         <div className={styles.assistantBubble}>
-                            <span className={styles.caret} aria-hidden />
+                            <span className={styles.dots} aria-hidden>
+                                <span className={styles.dot} />
+                                <span className={styles.dot} />
+                                <span className={styles.dot} />
+                            </span>
                         </div>
                     </div>
                 )}

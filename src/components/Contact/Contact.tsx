@@ -1,15 +1,16 @@
 "use client";
 
 // outsource dependencies
-import { useState } from "react";
 import { Dialog } from "radix-ui";
 import dynamic from "next/dynamic";
+import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 
 // local dependencies
 import styles from "./Contact.module.scss";
 import { contacts } from "@/content/contacts";
 import TelegramIcon from "@/components/icons/TelegramIcon";
+import { CONTACT_FORM_OPEN_EVENT } from "@/lib/contactForm";
 import SectionTitle from "@/components/SectionTitle/SectionTitle";
 
 const loadContactDialog = () =>
@@ -28,6 +29,16 @@ export default function Contact() {
         if (open) setHasOpened(true);
         setEmailOpen(open);
     }
+
+    useEffect(() => {
+        function onOpen() {
+            setHasOpened(true);
+            setEmailOpen(true);
+        }
+        window.addEventListener(CONTACT_FORM_OPEN_EVENT, onOpen);
+        return () =>
+            window.removeEventListener(CONTACT_FORM_OPEN_EVENT, onOpen);
+    }, []);
 
     return (
         <section id="contact" className={styles.section}>
