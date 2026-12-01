@@ -2,7 +2,7 @@
 
 // outsource dependencies
 import "server-only";
-import type { LanguageModel } from "ai";
+import type { LanguageModel, SystemModelMessage } from "ai";
 import {
     streamText,
     toUIMessageStream,
@@ -32,7 +32,12 @@ export async function handleChatRequest(
     // Stops other sites from using the chat from their visitors' browsers; not a security boundary against scripts.
     const origin = req.headers.get("origin");
     if (origin) {
-        const originHost = new URL(origin).host;
+        let originHost: string;
+        try {
+            originHost = new URL(origin).host;
+        } catch {
+            return jsonError({ error: "forbidden" }, 403);
+        }
         const host = req.headers.get("host") ?? "";
         if (originHost !== host) {
             return jsonError({ error: "forbidden" }, 403);
@@ -55,8 +60,9 @@ export async function handleChatRequest(
     try {
         limitResult = await deps.limiter.check(getClientIp(req.headers));
     } catch (err) {
-        const e = err as Error;
-        console.error("rate limiter error", e.name, e.message);
+        const name = err instanceof Error ? err.name : "UnknownError";
+        const message = err instanceof Error ? err.message : String(err);
+        console.error("rate limiter error", name, message);
         return jsonError({ error: "unavailable" }, 503);
     }
 
@@ -80,18 +86,18 @@ export async function handleChatRequest(
         toChatHistory(parsed.data.messages),
     );
 
+    const instructions: SystemModelMessage = {
+        role: "system",
+        content: deps.system,
+        providerOptions: {
+            anthropic: { cacheControl: { type: "ephemeral" } },
+        },
+    };
+
     const result = streamText({
         model: deps.model,
-        messages: [
-            {
-                role: "system",
-                content: deps.system,
-                providerOptions: {
-                    anthropic: { cacheControl: { type: "ephemeral" } },
-                },
-            },
-            ...history,
-        ],
+        instructions,
+        messages: history,
         maxOutputTokens: CHAT_LIMITS.maxOutputTokens,
         temperature: 0.3,
         abortSignal: req.signal,
@@ -101,8 +107,10 @@ export async function handleChatRequest(
         stream: toUIMessageStream({
             stream: result.stream,
             onError: (err) => {
-                const e = err as Error;
-                console.error("stream error", e.name, e.message);
+                const name = err instanceof Error ? err.name : "UnknownError";
+                const message =
+                    err instanceof Error ? err.message : String(err);
+                console.error("stream error", name, message);
                 return "The assistant is unavailable right now.";
             },
         }),
