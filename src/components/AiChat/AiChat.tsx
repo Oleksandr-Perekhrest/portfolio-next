@@ -1,61 +1,35 @@
 "use client";
 
 // outsource dependencies
+import { useState } from "react";
 import { Dialog } from "radix-ui";
-import { useChat } from "@ai-sdk/react";
-import { useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 
 // local dependencies
-import ChatPanel from "./ChatPanel";
 import styles from "./AiChat.module.scss";
-import { breakpoints } from "@/lib/breakpoints";
-import { openContactForm } from "@/lib/contactForm";
+
+const loadChatSession = () => import("./ChatSession");
+const ChatSessionLazy = dynamic(loadChatSession, { ssr: false });
 
 export default function AiChat() {
     const t = useTranslations("Chat");
     const [open, setOpen] = useState(false);
-    const textareaRef = useRef<HTMLTextAreaElement>(null);
-    const closeBtnRef = useRef<HTMLButtonElement>(null);
-    // set to true by the "Go to form" action before the dialog closes
-    const goToFormRef = useRef(false);
+    const [hasOpened, setHasOpened] = useState(false);
 
-    const { messages, sendMessage, status, error, stop, clearError } =
-        useChat();
-
-    function handleGoToForm() {
-        goToFormRef.current = true;
-        setOpen(false);
-    }
-
-    function handleOpenAutoFocus(e: Event) {
-        e.preventDefault();
-        if (window.matchMedia(`(width < ${breakpoints.mobile}px)`).matches) {
-            closeBtnRef.current?.focus();
-        } else {
-            textareaRef.current?.focus();
-        }
-    }
-
-    function handleCloseAutoFocus(e: Event) {
-        if (!goToFormRef.current) return;
-        goToFormRef.current = false;
-        e.preventDefault();
-        const prefersReducedMotion = window.matchMedia(
-            "(prefers-reduced-motion: reduce)",
-        ).matches;
-        document.getElementById("contact")?.scrollIntoView({
-            behavior: prefersReducedMotion ? "instant" : "smooth",
-        });
-        openContactForm();
+    function handleOpenChange(next: boolean) {
+        if (next) setHasOpened(true);
+        setOpen(next);
     }
 
     return (
-        <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Root open={open} onOpenChange={handleOpenChange}>
             <Dialog.Trigger asChild>
                 <button
                     className={styles.launcher}
                     aria-label={t("launcherLabel")}
+                    onPointerEnter={loadChatSession}
+                    onFocus={loadChatSession}
                 >
                     <svg
                         aria-hidden
@@ -82,27 +56,7 @@ export default function AiChat() {
                     </span>
                 </button>
             </Dialog.Trigger>
-            <Dialog.Portal>
-                <Dialog.Overlay className={styles.overlay} />
-                <Dialog.Content
-                    className={styles.panel}
-                    aria-describedby={undefined}
-                    onOpenAutoFocus={handleOpenAutoFocus}
-                    onCloseAutoFocus={handleCloseAutoFocus}
-                >
-                    <ChatPanel
-                        messages={messages}
-                        sendMessage={sendMessage}
-                        status={status}
-                        error={error}
-                        stop={stop}
-                        clearError={clearError}
-                        onGoToForm={handleGoToForm}
-                        textareaRef={textareaRef}
-                        closeBtnRef={closeBtnRef}
-                    />
-                </Dialog.Content>
-            </Dialog.Portal>
+            {hasOpened && <ChatSessionLazy onClose={() => setOpen(false)} />}
         </Dialog.Root>
     );
 }
