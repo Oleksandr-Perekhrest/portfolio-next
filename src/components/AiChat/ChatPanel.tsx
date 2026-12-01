@@ -2,8 +2,9 @@
 
 // outsource dependencies
 import { Dialog } from "radix-ui";
-import { APICallError } from "ai";
+import { useChat } from "@ai-sdk/react";
 import { useTranslations } from "next-intl";
+import { APICallError, type UIMessage, type ChatStatus } from "ai";
 import { useRef, useState, useEffect, type RefObject } from "react";
 
 // local dependencies
@@ -11,25 +12,14 @@ import styles from "./ChatPanel.module.scss";
 import { contacts } from "@/content/contacts";
 import { CHAT_LIMITS } from "@/lib/chat/config";
 
-type Status = "submitted" | "streaming" | "ready" | "error";
-
-type MessagePart = { type: string; text?: string };
-type Message = {
-    id: string;
-    role: "user" | "assistant" | "system";
-    parts: MessagePart[];
-};
-
-type SendFn = (message: { text: string }) => Promise<void>;
-
 type ChatPanelProps = {
-    messages: Message[];
-    status: Status;
+    messages: UIMessage[];
+    status: ChatStatus;
     error: Error | undefined;
-    sendMessage: SendFn;
-    stop: () => void;
-    clearError: () => void;
-    onClose: () => void;
+    sendMessage: ReturnType<typeof useChat>["sendMessage"];
+    stop: ReturnType<typeof useChat>["stop"];
+    clearError: ReturnType<typeof useChat>["clearError"];
+    onGoToForm: () => void;
     textareaRef: RefObject<HTMLTextAreaElement | null>;
     closeBtnRef: RefObject<HTMLButtonElement | null>;
 };
@@ -65,7 +55,7 @@ export default function ChatPanel({
     sendMessage,
     stop,
     clearError,
-    onClose,
+    onGoToForm,
     textareaRef,
     closeBtnRef,
 }: ChatPanelProps) {
@@ -118,15 +108,6 @@ export default function ChatPanel({
         sendMessage({ text });
     }
 
-    function handleGoToForm() {
-        onClose();
-        setTimeout(() => {
-            document
-                .getElementById("contact")
-                ?.scrollIntoView({ behavior: "smooth" });
-        }, 150);
-    }
-
     const suggestions = t.raw("suggestions") as string[];
 
     return (
@@ -161,6 +142,7 @@ export default function ChatPanel({
                 ref={logRef}
                 role="log"
                 aria-live="polite"
+                aria-busy={isStreaming}
                 className={styles.log}
             >
                 {messages.length === 0 && !isStreaming && !error && (
@@ -182,7 +164,7 @@ export default function ChatPanel({
                 )}
 
                 {messages.map((msg, idx) => {
-                    const isLastAssistant =
+                    const isCurrentlyStreaming =
                         status === "streaming" &&
                         msg.role === "assistant" &&
                         idx === messages.length - 1;
@@ -190,7 +172,7 @@ export default function ChatPanel({
                     if (msg.role === "user") {
                         const text = msg.parts
                             .filter((p) => p.type === "text")
-                            .map((p) => p.text)
+                            .map((p) => (p.type === "text" ? p.text : ""))
                             .join("");
                         return (
                             <div key={msg.id} className={styles.userRow}>
@@ -203,6 +185,12 @@ export default function ChatPanel({
                         const textParts = msg.parts.filter(
                             (p) => p.type === "text",
                         );
+                        const text = textParts
+                            .map((p) => (p.type === "text" ? p.text : ""))
+                            .join("");
+                        // Skip empty assistant messages (e.g. stopped before first token),
+                        // unless this is the message currently streaming in.
+                        if (!text && !isCurrentlyStreaming) return null;
                         return (
                             <div key={msg.id} className={styles.assistantRow}>
                                 <span className={styles.assistantLabel}>
@@ -210,9 +198,11 @@ export default function ChatPanel({
                                 </span>
                                 <div className={styles.assistantBubble}>
                                     {textParts.map((p, i) => (
-                                        <span key={i}>{p.text}</span>
+                                        <span key={i}>
+                                            {p.type === "text" ? p.text : ""}
+                                        </span>
                                     ))}
-                                    {isLastAssistant && (
+                                    {isCurrentlyStreaming && (
                                         <span
                                             className={styles.caret}
                                             aria-hidden
@@ -246,7 +236,7 @@ export default function ChatPanel({
                             <button
                                 type="button"
                                 className={styles.errorLink}
-                                onClick={handleGoToForm}
+                                onClick={onGoToForm}
                             >
                                 {t("toForm")}
                             </button>

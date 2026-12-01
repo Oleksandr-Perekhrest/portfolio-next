@@ -4,7 +4,6 @@
 import { Dialog } from "radix-ui";
 import { useChat } from "@ai-sdk/react";
 import { useRef, useState } from "react";
-import { DefaultChatTransport } from "ai";
 import { useTranslations } from "next-intl";
 
 // local dependencies
@@ -17,10 +16,16 @@ export default function AiChat() {
     const [open, setOpen] = useState(false);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const closeBtnRef = useRef<HTMLButtonElement>(null);
+    // set to true by the "Go to form" action before the dialog closes
+    const goToFormRef = useRef(false);
 
-    const { messages, sendMessage, status, error, stop, clearError } = useChat({
-        transport: new DefaultChatTransport({ api: "/api/chat" }),
-    });
+    const { messages, sendMessage, status, error, stop, clearError } =
+        useChat();
+
+    function handleGoToForm() {
+        goToFormRef.current = true;
+        setOpen(false);
+    }
 
     function handleOpenAutoFocus(e: Event) {
         e.preventDefault();
@@ -29,6 +34,21 @@ export default function AiChat() {
         } else {
             textareaRef.current?.focus();
         }
+    }
+
+    function handleCloseAutoFocus(e: Event) {
+        if (!goToFormRef.current) return;
+        goToFormRef.current = false;
+        e.preventDefault();
+        const prefersReducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+        ).matches;
+        document.getElementById("contact")?.scrollIntoView({
+            behavior: prefersReducedMotion ? "instant" : "smooth",
+        });
+        document
+            .querySelector<HTMLElement>("#contact button, #contact a[href]")
+            ?.focus();
     }
 
     return (
@@ -58,6 +78,7 @@ export default function AiChat() {
                     className={styles.panel}
                     aria-describedby={undefined}
                     onOpenAutoFocus={handleOpenAutoFocus}
+                    onCloseAutoFocus={handleCloseAutoFocus}
                 >
                     <ChatPanel
                         messages={messages}
@@ -66,7 +87,7 @@ export default function AiChat() {
                         error={error}
                         stop={stop}
                         clearError={clearError}
-                        onClose={() => setOpen(false)}
+                        onGoToForm={handleGoToForm}
                         textareaRef={textareaRef}
                         closeBtnRef={closeBtnRef}
                     />
