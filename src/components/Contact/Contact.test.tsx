@@ -1,10 +1,17 @@
 // outsource dependencies
 import { it, expect, describe, afterEach } from "@jest/globals";
-import { screen, cleanup, waitFor, fireEvent } from "@testing-library/react";
+import {
+    act,
+    screen,
+    cleanup,
+    waitFor,
+    fireEvent,
+} from "@testing-library/react";
 
 // local dependencies
 import Contact from "./Contact";
 import { contacts } from "@/content/contacts";
+import { openContactForm } from "@/lib/contactForm";
 import { renderWithIntl } from "@/test/renderWithIntl";
 
 describe("Contact", () => {
@@ -103,6 +110,12 @@ describe("Contact", () => {
             expect(screen.getByLabelText("Name")).toBeInTheDocument();
             expect(screen.getByLabelText("Email")).toBeInTheDocument();
             expect(screen.getByLabelText("Message")).toBeInTheDocument();
+        });
+
+        it("dispatching the contact-form open event via openContactForm() opens the contact form dialog", async () => {
+            renderWithIntl(<Contact />);
+            act(() => openContactForm());
+            await screen.findByRole("dialog", { name: /email me/i });
         });
 
         it("closing with Escape removes dialog; reopening shows it again", async () => {

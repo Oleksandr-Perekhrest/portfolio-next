@@ -2,6 +2,28 @@
 import { jest } from "@jest/globals";
 import "@testing-library/jest-dom/jest-globals";
 
+// The AI SDK's transitive deps (eventsource-parser, @ai-sdk/provider-utils) reference
+// Web Streams and Encoding APIs at module-evaluation time. jsdom does not expose
+// Node's built-in implementations as globals even though Node 18+ provides them,
+// so we forward them onto globalThis here.
+if (typeof globalThis.TransformStream === "undefined") {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const webStreams = require("stream/web") as typeof import("stream/web");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const g = globalThis as any;
+    g.TransformStream = webStreams.TransformStream;
+    g.ReadableStream = webStreams.ReadableStream;
+    g.WritableStream = webStreams.WritableStream;
+}
+if (typeof globalThis.TextDecoder === "undefined") {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const util = require("util") as typeof import("util");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const g = globalThis as any;
+    g.TextDecoder = util.TextDecoder;
+    g.TextEncoder = util.TextEncoder;
+}
+
 if (typeof window !== "undefined") {
     // jsdom does not implement ResizeObserver; provide a minimal stub for Radix primitives
     class ResizeObserverStub {
