@@ -37,7 +37,19 @@
     }
 }
 
-.launcherText {
+.launcherTextFull {
+    @include below(mobile) {
+        display: none;
+    }
+}
+
+.launcherTextShort {
+    display: none;
+
+    @include below(mobile) {
+        display: inline;
+    }
+
     @include below(narrow) {
         @include visually-hidden;
     }

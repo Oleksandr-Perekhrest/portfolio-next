@@ -144,6 +144,7 @@
   },
   "Chat": {
     "launcher": "Спитати AI",
+    "launcherShort": "AI",
     "launcherLabel": "Спитати AI про Олександра",
     "title": "Спитати AI про Олександра",
     "subtitle": "відповідає на основі CV і сайту",

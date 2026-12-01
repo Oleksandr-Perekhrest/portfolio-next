@@ -144,6 +144,7 @@
   },
   "Chat": {
     "launcher": "Ask AI",
+    "launcherShort": "AI",
     "launcherLabel": "Ask AI about Oleksandr",
     "title": "Ask AI about Oleksandr",
     "subtitle": "answers from his CV and this site",
