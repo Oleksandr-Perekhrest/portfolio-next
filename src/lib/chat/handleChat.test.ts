@@ -146,7 +146,10 @@ describe("Guard order: rejected before limiter or model", () => {
 // --- Limiter ---
 
 describe("Limiter", () => {
-    it("throws → 503 { error: 'unavailable' }, model not called", async () => {
+    it("throws → 503 { error: 'unavailable' }, model not called, error logged without message text", async () => {
+        const consoleSpy = jest
+            .spyOn(console, "error")
+            .mockImplementation(() => {});
         const { limiter } = makeLimiter(new Error("Redis down"));
         const model = new MockLanguageModelV4({
             doStream: async () => ({ stream: successStream() }),
@@ -163,6 +166,12 @@ describe("Limiter", () => {
         const body = await res.json();
         expect(body).toEqual({ error: "unavailable" });
         expect(model.doStreamCalls).toHaveLength(0);
+        expect(consoleSpy).toHaveBeenCalledWith(
+            "rate limiter error",
+            "Error",
+            "Redis down",
+        );
+        consoleSpy.mockRestore();
     });
 
     it.each<[LimitReason, number]>([
