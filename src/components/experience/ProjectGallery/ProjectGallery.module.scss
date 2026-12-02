@@ -178,6 +178,13 @@
             color: var(--color-accent-text);
         }
     }
+    // Phones: the description above already covers the work, so only the first two highlights
+    // are shown — keeps the shared gallery height close to the personal slides. All stay on desktop and in the chat prompt.
+    @include below(tablet) {
+        li:nth-child(n + 3) {
+            display: none;
+        }
+    }
 }
 
 .placeholderNda {
