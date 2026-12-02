@@ -131,6 +131,12 @@
 
 .placeholder {
     background: var(--color-chip);
+    // Phones: the frame grows with the highlights; aspect-ratio of .imageFrame acts as the minimum height.
+    // overflow must be visible, otherwise the automatic minimum size is 0 and the text gets clipped.
+    @include below(tablet) {
+        display: flex;
+        overflow: visible;
+    }
 }
 
 .placeholderContent {
@@ -142,6 +148,11 @@
     gap: var(--space-3);
     padding: var(--space-4);
     overflow: hidden;
+    @include below(tablet) {
+        position: static;
+        flex: 1;
+        overflow: visible;
+    }
 }
 
 .highlights {
