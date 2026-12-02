@@ -46,19 +46,40 @@
 .links {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
+    gap: var(--space-4);
     align-items: center;
+
+    // On phones: full-width primary button with the logos centered below, as in the hero.
+    @include below(mobile) {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        gap: var(--space-2);
+    }
+}
+
+.iconGroup {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--space-1);
+    align-items: center;
+
+    @include below(mobile) {
+        justify-content: center;
+    }
 }
 
 .emailMeBtn {
     display: inline-flex;
     gap: var(--space-2);
     align-items: center;
+    justify-content: center;
     height: var(--space-12);
     padding: 0 22px;
     border: none;
     border-radius: var(--radius-lg);
     cursor: pointer;
+    white-space: nowrap;
     transition: background-color var(--duration-fast);
 
     @include text(button);
@@ -77,15 +98,18 @@
     width: var(--space-12);
     height: var(--space-12);
     color: var(--color-ink);
-    background: var(--color-surface);
-    border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-lg);
+    transition: background-color var(--duration-fast);
 
     &:hover {
         background: var(--color-chip);
     }
 
     @include focus-ring;
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
 }
 
 .srOnly {

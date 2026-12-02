@@ -89,6 +89,19 @@ describe("Contact", () => {
                 }),
             ).toBeInTheDocument();
         });
+
+        it("each contact link contains exactly one svg with aria-hidden=true", () => {
+            renderWithIntl(<Contact />);
+            const links = screen.getAllByRole("link", {
+                name: /opens in a new tab/,
+            });
+            expect(links).toHaveLength(3);
+            for (const link of links) {
+                const svgs = link.querySelectorAll("svg");
+                expect(svgs).toHaveLength(1);
+                expect(svgs.item(0).getAttribute("aria-hidden")).toBe("true");
+            }
+        });
     });
 
     describe("lazy dialog", () => {

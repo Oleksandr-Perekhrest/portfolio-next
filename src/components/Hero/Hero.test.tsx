@@ -46,7 +46,21 @@ describe("Hero", () => {
     it("Download PDF link is present", () => {
         renderWithIntl(<Hero />);
         expect(
-            screen.getByRole("link", { name: /Download PDF/ }),
+            screen.getByRole("link", { name: /Download CV/ }),
         ).toBeInTheDocument();
+    });
+
+    it("DOM order: View CV link comes before Contact link, and Contact link is not inside the View CV group", () => {
+        renderWithIntl(<Hero />);
+        const viewCvLink = screen.getByRole("link", { name: /View CV/ });
+        const contactLink = screen.getByRole("link", { name: /Contact me/ });
+        // Node.DOCUMENT_POSITION_FOLLOWING === 4 means contactLink follows viewCvLink
+        expect(
+            viewCvLink.compareDocumentPosition(contactLink) &
+                Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+        // Contact link must not be a descendant of the View CV link's parent group
+        const cvGroup = viewCvLink.closest("div");
+        expect(cvGroup?.contains(contactLink)).toBe(false);
     });
 });

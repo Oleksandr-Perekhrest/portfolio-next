@@ -1,0 +1,65 @@
+// local dependencies
+@use "styles" as *;
+
+.splitBtn {
+    display: inline-flex;
+    align-items: stretch;
+    height: var(--space-12);
+    border-radius: var(--radius-lg);
+}
+
+.segment {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--duration-fast);
+
+    @include text(button);
+    @include btn-primary-colors;
+    @include focus-ring;
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+.viewCv {
+    padding: 0 22px;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+
+    @include below(mobile) {
+        flex: 1;
+    }
+}
+
+.download {
+    width: var(--space-12);
+    flex-shrink: 0;
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+}
+
+.divider {
+    width: 1px;
+    flex-shrink: 0;
+    background: color-mix(in srgb, var(--color-accent) 70%, black);
+}
+
+.newTab {
+    @include visually-hidden;
+}
+
+.tooltip {
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-ink);
+    color: var(--color-bg);
+    border-radius: var(--radius-md);
+    z-index: 100;
+
+    @include text(small);
+}
+
+.tooltipArrow {
+    fill: var(--color-ink);
+}

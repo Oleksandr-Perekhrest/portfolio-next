@@ -4,7 +4,6 @@ import { useTranslations } from "next-intl";
 // local dependencies
 import styles from "./Hero.module.scss";
 import CvActions from "@/components/CvActions/CvActions";
-import ButtonLink from "@/components/ButtonLink/ButtonLink";
 
 export default function Hero() {
     const t = useTranslations("Hero");
@@ -18,7 +17,8 @@ export default function Hero() {
                     <p className={styles.lead}>{t("lead")}</p>
                 </div>
                 <div className={styles.actions}>
-                    <ButtonLink href="#contact" variant="primary">
+                    <CvActions />
+                    <a href="#contact" className={styles.contactLink}>
                         {t("contact")}
                         <svg
                             aria-hidden
@@ -31,8 +31,7 @@ export default function Hero() {
                         >
                             <path d="M12 5v14M5 12l7 7 7-7" />
                         </svg>
-                    </ButtonLink>
-                    <CvActions />
+                    </a>
                 </div>
             </div>
         </section>

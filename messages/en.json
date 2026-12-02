@@ -45,7 +45,7 @@
     "contact": "Contact me",
     "cv": {
       "viewCv": "View CV",
-      "downloadPdf": "Download PDF",
+      "downloadPdf": "Download CV (PDF)",
       "dialogTitle": "CV"
     }
   },
