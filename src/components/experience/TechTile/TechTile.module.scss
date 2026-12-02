@@ -15,6 +15,7 @@
     font-family: inherit;
     color: var(--color-ink);
     cursor: pointer;
+    overflow: hidden;
     transition:
         transform var(--duration-base) var(--ease-standard),
         box-shadow var(--duration-base) var(--ease-standard);
@@ -54,20 +55,40 @@
 .tags {
     display: flex;
     flex-wrap: wrap;
+    align-content: flex-start;
     gap: var(--space-2);
     list-style: none;
     padding: 0;
     margin: 0;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+
+    // Phones: the tile height follows its content, so cap the tags container
+    // at 3 rows. Row = tag line-height (18px, from text(tag)) + vertical padding
+    // from chip-tag (var(--space-1) * 2). Two inter-row gaps between 3 rows.
+    @include below(tablet) {
+        flex: none;
+        max-height: calc(3 * (18px + var(--space-1) * 2) + 2 * var(--space-2));
+    }
 }
 
 .tag {
     @include chip-tag;
+
+    &[data-hidden] {
+        visibility: hidden;
+    }
 }
 
 .more {
     @include text(small);
 
-    margin-top: auto;
     font-weight: 600;
     color: var(--color-ink);
+    visibility: hidden;
+
+    &[data-visible] {
+        visibility: visible;
+    }
 }
