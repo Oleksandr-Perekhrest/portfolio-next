@@ -71,6 +71,13 @@
         flex: none;
         max-height: calc(3 * (18px + var(--space-1) * 2) + 2 * var(--space-2));
     }
+    // Desktop: the tile height comes from the grid row, never from the tags. Without this the
+    // full tag list becomes the row's content size and stretches the whole first screen.
+    contain: size;
+
+    @include below(tablet) {
+        contain: none;
+    }
 }
 
 .tag {
