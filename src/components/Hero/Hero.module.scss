@@ -51,22 +51,35 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    width: 200px;
-
-    a {
-        justify-content: center;
-        height: var(--tap-target);
-        width: 100%;
-    }
+    align-items: flex-start;
 
     @include below(tablet) {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
         width: 100%;
         max-width: 480px;
+    }
+}
 
-        a:first-child {
-            grid-column: 1 / -1;
+.cvRow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+
+    @include below(tablet) {
+        > a:first-child {
+            flex: 1;
         }
     }
+}
+
+.contactLink {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--tap-target);
+    color: var(--color-ink);
+    text-decoration: underline;
+
+    @include text(button);
+    @include focus-ring;
 }

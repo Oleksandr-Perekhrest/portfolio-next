@@ -1,0 +1,6 @@
+// local dependencies
+@use "styles" as *;
+
+.srOnly {
+    @include visually-hidden;
+}

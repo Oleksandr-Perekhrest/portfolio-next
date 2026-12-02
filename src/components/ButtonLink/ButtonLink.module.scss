@@ -9,6 +9,7 @@
     padding: 0 22px;
     border-radius: var(--radius-lg);
     text-decoration: none;
+    white-space: nowrap;
     transition: background-color var(--duration-fast);
 
     @include text(button);
@@ -45,6 +46,19 @@
 
     &:hover {
         background: var(--color-ink-mid);
+    }
+}
+
+.ghost {
+    width: var(--tap-target);
+    height: var(--tap-target);
+    padding: 0;
+    border-radius: var(--radius-md);
+    justify-content: center;
+    color: var(--color-ink);
+
+    &:hover {
+        background: var(--color-chip);
     }
 }
 
