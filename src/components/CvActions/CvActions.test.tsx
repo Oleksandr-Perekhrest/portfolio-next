@@ -1,5 +1,5 @@
 // outsource dependencies
-import { screen, waitFor, fireEvent } from "@testing-library/react";
+import { act, screen, waitFor, fireEvent } from "@testing-library/react";
 import {
     it,
     jest,
@@ -73,6 +73,41 @@ describe("CvActions", () => {
             const link = screen.getByRole("link", { name: /Завантажити CV/ });
             expect(link).toHaveAttribute("href", UK_PDF);
             expect(link).toHaveAttribute("download");
+        });
+    });
+
+    describe("download link accessible name and content", () => {
+        it("en: download link accessible name is exactly 'Download CV (PDF)' and has no visible text", () => {
+            renderWithIntl(<CvActions />);
+            const link = screen.getByRole("link", {
+                name: "Download CV (PDF)",
+            });
+            expect(link).toBeInTheDocument();
+            expect(link.textContent?.trim()).toBe("");
+        });
+
+        it("uk: download link accessible name is exactly 'Завантажити CV (PDF)' and has no visible text", () => {
+            renderWithIntl(<CvActions />, { locale: "uk" });
+            const link = screen.getByRole("link", {
+                name: "Завантажити CV (PDF)",
+            });
+            expect(link).toBeInTheDocument();
+            expect(link.textContent?.trim()).toBe("");
+        });
+    });
+
+    describe("download link tooltip", () => {
+        it("en: no tooltip before focus; tooltip appears with correct text after focusing the download link", async () => {
+            renderWithIntl(<CvActions />);
+            expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+            const link = screen.getByRole("link", {
+                name: "Download CV (PDF)",
+            });
+            act(() => {
+                link.focus();
+            });
+            const tooltip = await screen.findByRole("tooltip");
+            expect(tooltip).toHaveTextContent("Download CV (PDF)");
         });
     });
 
