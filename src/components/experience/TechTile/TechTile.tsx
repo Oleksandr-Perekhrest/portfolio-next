@@ -41,7 +41,13 @@ export default function TechTile({ area }: TechTileProps) {
                             <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
                         </svg>
                     </div>
-                    <p className={styles.summary}>{names.join(" · ")}</p>
+                    <ul className={styles.tags}>
+                        {names.map((name) => (
+                            <li key={name} className={styles.tag}>
+                                {name}
+                            </li>
+                        ))}
+                    </ul>
                     <p className={styles.more}>
                         {t("more", { count: restCount })}
                     </p>

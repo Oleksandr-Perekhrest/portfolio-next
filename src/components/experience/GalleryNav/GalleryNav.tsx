@@ -1,5 +1,8 @@
 "use client";
 
+// outsource dependencies
+import type { ReactNode } from "react";
+
 // local dependencies
 import styles from "./GalleryNav.module.scss";
 
@@ -11,6 +14,7 @@ type GalleryNavProps = {
     canNext: boolean;
     onPrev: () => void;
     onNext: () => void;
+    centerSlot?: ReactNode;
 };
 
 export default function GalleryNav({
@@ -21,6 +25,7 @@ export default function GalleryNav({
     canNext,
     onPrev,
     onNext,
+    centerSlot,
 }: GalleryNavProps) {
     return (
         <div className={styles.nav}>
@@ -43,6 +48,7 @@ export default function GalleryNav({
                     <path d="M15 18l-6-6 6-6" />
                 </svg>
             </button>
+            {centerSlot}
             <button
                 type="button"
                 className={`${styles.btn} ${styles[tone]}`}

@@ -85,17 +85,6 @@ export default function ProjectGallery({
                         </span>
                     )}
                 </div>
-                {isMultiple && (
-                    <GalleryNav
-                        tone="default"
-                        prevLabel={t("prevProject")}
-                        nextLabel={t("nextProject")}
-                        canPrev={canPrev}
-                        canNext={canNext}
-                        onPrev={prev}
-                        onNext={next}
-                    />
-                )}
             </div>
             <div className={styles.items}>
                 {slides.map((slide, i) => {
@@ -271,6 +260,36 @@ export default function ProjectGallery({
                     );
                 })}
             </div>
+            {isMultiple && (
+                <div className={styles.navArea}>
+                    <GalleryNav
+                        tone="default"
+                        prevLabel={t("prevProject")}
+                        nextLabel={t("nextProject")}
+                        canPrev={canPrev}
+                        canNext={canNext}
+                        onPrev={prev}
+                        onNext={next}
+                        centerSlot={
+                            <div
+                                className={styles.sharedDots}
+                                aria-hidden="true"
+                            >
+                                {Array.from({ length: count }, (_, j) => (
+                                    <span
+                                        key={j}
+                                        className={
+                                            j === index
+                                                ? styles.dotActive
+                                                : styles.dot
+                                        }
+                                    />
+                                ))}
+                            </div>
+                        }
+                    />
+                </div>
+            )}
         </div>
     );
 }
