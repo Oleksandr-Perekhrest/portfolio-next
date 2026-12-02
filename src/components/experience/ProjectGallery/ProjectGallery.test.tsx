@@ -72,7 +72,7 @@ describe("ProjectGallery – real data smoke", () => {
         renderWithIntl(<ProjectGallery />);
         expect(
             screen.getByRole("heading", {
-                name: en.Experience.commercial.items[commercial[0]!.id],
+                name: en.Experience.commercial.items[commercial[0]!.id].name,
             }),
         ).toBeInTheDocument();
     });
@@ -93,7 +93,7 @@ describe("ProjectGallery – fixtures", () => {
         );
         expect(
             screen.getByRole("heading", {
-                name: en.Experience.commercial.items[C1.id],
+                name: en.Experience.commercial.items[C1.id].name,
             }),
         ).toBeInTheDocument();
     });
@@ -176,16 +176,18 @@ describe("ProjectGallery – fixtures", () => {
         expect(
             screen.getByRole("heading", {
                 level: 3,
-                name: en.Experience.commercial.items[C1.id],
+                name: en.Experience.commercial.items[C1.id].name,
             }),
         ).toBeInTheDocument();
     });
 
-    it("commercial slide: shows role label", () => {
+    it("commercial slide: shows role label in badge", () => {
         renderWithIntl(
             <ProjectGallery commercialItems={[C1]} personalProjects={[P1]} />,
         );
-        expect(screen.getByText(roleLabels[C1.role])).toBeInTheDocument();
+        expect(
+            screen.getByTitle(en.Experience.commercial.ndaHint),
+        ).toHaveTextContent(roleLabels[C1.role]);
     });
 
     it("commercial slide: shows NDA placeholder text", () => {

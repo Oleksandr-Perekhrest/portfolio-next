@@ -65,7 +65,7 @@
     "github": "GitHub",
     "more": "+ {count} more",
     "showAll": "Show all {area} technologies",
-    "commercialBadge": "Commercial · NDA",
+    "commercialBadge": "Commercial",
     "personalBadge": "Pet project",
     "projects": {
       "authkit": {
@@ -84,9 +84,35 @@
     "commercial": {
       "ndaHint": "Under NDA: no company names or screenshots",
       "items": {
-        "healthcare": "Healthcare platform",
-        "hrm": "HRM system",
-        "mobileRedesign": "Pixel-perfect app redesign"
+        "healthcare": {
+          "name": "Healthcare platform",
+          "description": "A healthcare platform: web portals and a React Native app. I evolve legacy React portals, build complex patient forms and native mobile features, and handle PHI under HIPAA.",
+          "highlights": [
+            "Multi-step wizards with dynamic fields and validation",
+            "Recursive catalog trees with drag-and-drop",
+            "Native modules in React Native: step counter, camera, biometrics",
+            "Legacy modernization: class → function components, library upgrades"
+          ]
+        },
+        "hrm": {
+          "name": "HRM system",
+          "description": "An internal HRM system on Next.js and Node.js. I updated endpoints in a legacy controller refactor, changed tables with Prisma migrations, covered them with Jest tests and built a LinkedIn-parsing browser extension.",
+          "highlights": [
+            "Endpoints in a legacy controller refactor",
+            "Table changes and Prisma migrations, Jest tests",
+            "UI improvements in the Next.js App Router frontend",
+            "Browser extension: LinkedIn parser and candidate form"
+          ]
+        },
+        "mobileRedesign": {
+          "name": "Pixel-perfect app redesign",
+          "description": "A healthcare mobile app on React Native. I rebuilt 12 screens pixel-perfect from Figma designs with NativeWind and built a fully custom interactive calendar for booking doctor appointments.",
+          "highlights": [
+            "12 screens pixel-perfect from Figma",
+            "Custom interactive calendar with appointment time selection",
+            "Styling with NativeWind"
+          ]
+        }
       }
     },
     "cloud": {

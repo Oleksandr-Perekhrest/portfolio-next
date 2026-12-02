@@ -130,16 +130,52 @@
 }
 
 .placeholder {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
     background: var(--color-chip);
 }
 
-.placeholderLabel {
-    @include text(tag);
+.placeholderContent {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    overflow: hidden;
+}
+
+.highlights {
+    @include text(small);
+
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: 100%;
+
+    li {
+        padding-left: var(--space-4);
+        position: relative;
+        overflow-wrap: break-word;
+
+        &::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--color-accent-text);
+        }
+    }
+}
+
+.placeholderNda {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: auto;
+    color: var(--color-muted);
+    flex-shrink: 0;
 }
 
 .placeholderHint {

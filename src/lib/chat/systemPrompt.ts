@@ -61,8 +61,9 @@ function commercialProjectsSection(): string {
 
     const lines = commercial
         .map((p) => {
-            const name = items[p.id];
-            return `- **${name}** | Role: ${roleLabels[p.role]} | Stack: ${p.stack.join(", ")}`;
+            const { name, description, highlights } = items[p.id];
+            const highlightLines = highlights.map((h) => `  - ${h}`).join("\n");
+            return `- **${name}** | Role: ${roleLabels[p.role]} | Stack: ${p.stack.join(", ")}\n  ${description}\n${highlightLines}`;
         })
         .join("\n");
 

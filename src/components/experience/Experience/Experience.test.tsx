@@ -22,7 +22,7 @@ describe("Experience", () => {
         expect(
             screen.getByRole("heading", {
                 level: 3,
-                name: en.Experience.commercial.items[commercial[0]!.id],
+                name: en.Experience.commercial.items[commercial[0]!.id].name,
             }),
         ).toBeInTheDocument();
 
