@@ -42,7 +42,7 @@ export default async function Image({
 
     const brandName = tHeader("brand.name");
     const heroTitle = tHero("title");
-    const keywords = tHero("keywords");
+    const keywords = (tHero.raw("keywords") as string[]).join(" · ");
     const domain = new URL(siteUrl).host;
 
     return new ImageResponse(
