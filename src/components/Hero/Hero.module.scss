@@ -50,7 +50,7 @@
 .actions {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--space-2);
 
     @include below(tablet) {
@@ -71,6 +71,7 @@
 .contactLink {
     display: inline-flex;
     align-items: center;
+    margin-left: 22px;
     gap: var(--space-1);
     min-height: var(--tap-target);
     color: var(--color-ink);
@@ -90,5 +91,6 @@
 
     @include below(tablet) {
         align-self: center;
+        margin-left: 0px;
     }
 }
