@@ -49,13 +49,10 @@
     }
 }
 
-.ghost {
-    width: var(--tap-target);
-    height: var(--tap-target);
-    padding: 0;
-    border-radius: var(--radius-md);
-    justify-content: center;
+.outline {
+    background: transparent;
     color: var(--color-ink);
+    border: 1.5px solid var(--color-ink);
 
     &:hover {
         background: var(--color-chip);

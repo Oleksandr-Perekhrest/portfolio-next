@@ -57,7 +57,7 @@ describe("CvActions", () => {
 
         it("en: Download PDF link has the EN PDF href and a download attribute", () => {
             renderWithIntl(<CvActions />);
-            const link = screen.getByRole("link", { name: /Download PDF/ });
+            const link = screen.getByRole("link", { name: /Download CV/ });
             expect(link).toHaveAttribute("href", EN_PDF);
             expect(link).toHaveAttribute("download");
         });
@@ -70,7 +70,7 @@ describe("CvActions", () => {
 
         it("uk: Download PDF link points to the UA PDF and has a download attribute", () => {
             renderWithIntl(<CvActions />, { locale: "uk" });
-            const link = screen.getByRole("link", { name: /Завантажити PDF/ });
+            const link = screen.getByRole("link", { name: /Завантажити CV/ });
             expect(link).toHaveAttribute("href", UK_PDF);
             expect(link).toHaveAttribute("download");
         });

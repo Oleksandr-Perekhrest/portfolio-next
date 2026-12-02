@@ -46,7 +46,7 @@ describe("Hero", () => {
     it("Download PDF link is present", () => {
         renderWithIntl(<Hero />);
         expect(
-            screen.getByRole("link", { name: /Download PDF/ }),
+            screen.getByRole("link", { name: /Download CV/ }),
         ).toBeInTheDocument();
     });
 });

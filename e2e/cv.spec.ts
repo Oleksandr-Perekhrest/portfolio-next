@@ -14,7 +14,7 @@ test.describe("CV", () => {
         await page.goto("/en");
         const [download] = await Promise.all([
             page.waitForEvent("download"),
-            page.getByRole("link", { name: "Download PDF" }).click(),
+            page.getByRole("link", { name: "Download CV (PDF)" }).click(),
         ]);
         expect(download.suggestedFilename()).toBe(EN_PDF_FILENAME);
         const filePath = await download.path();
@@ -30,7 +30,7 @@ test.describe("CV", () => {
         await page.goto("/uk");
         const [download] = await Promise.all([
             page.waitForEvent("download"),
-            page.getByRole("link", { name: "Завантажити PDF" }).click(),
+            page.getByRole("link", { name: "Завантажити CV (PDF)" }).click(),
         ]);
         expect(download.suggestedFilename()).toBe(UK_PDF_FILENAME);
         const filePath = await download.path();

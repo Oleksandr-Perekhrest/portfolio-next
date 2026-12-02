@@ -4,22 +4,14 @@
 .hero {
     @include container;
 
-    padding-top: 36px;
-    padding-bottom: var(--space-8);
+    padding-top: 0;
+    padding-bottom: 8px;
 }
 
 .inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: var(--space-8);
-
-    @include below(tablet) {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-5);
-        max-width: 860px;
-    }
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
 }
 
 .content {
@@ -49,37 +41,11 @@
 
 .actions {
     display: flex;
-    flex-direction: column;
+    align-items: center;
     gap: var(--space-3);
-    align-items: flex-start;
 
-    @include below(tablet) {
+    @include below(mobile) {
+        flex-direction: column;
         align-items: stretch;
-        width: 100%;
-        max-width: 480px;
     }
-}
-
-.cvRow {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-
-    @include below(tablet) {
-        > a:first-child {
-            flex: 1;
-        }
-    }
-}
-
-.contactLink {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    min-height: var(--tap-target);
-    color: var(--color-ink);
-    text-decoration: underline;
-
-    @include text(button);
-    @include focus-ring;
 }
