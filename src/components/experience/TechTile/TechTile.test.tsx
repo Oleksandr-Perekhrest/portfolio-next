@@ -26,7 +26,9 @@ describe("TechTile (frontend)", () => {
     it("shows top-5 summary and rest count", () => {
         const { names, restCount } = getTileSummary("frontend");
         renderWithIntl(<TechTile area="frontend" />);
-        expect(screen.getByText(names.join(" · "))).toBeInTheDocument();
+        expect(
+            screen.getAllByRole("listitem").map((li) => li.textContent),
+        ).toEqual(names);
         expect(screen.getByText(`+ ${restCount} more`)).toBeInTheDocument();
     });
 
