@@ -129,10 +129,20 @@ describe("TechTile (frontend)", () => {
         expect(moreEl).toHaveTextContent(`+ ще ${restCount}`);
     });
 
-    it("when every tag fits: '+N more' element is in the DOM but aria-hidden", () => {
+    it("when every tag fits: no tag hidden, '+N more' in DOM but not visible", () => {
+        const names = getTileTechs("frontend");
+        stubFitRects(names.length);
         renderWithIntl(<TechTile area="frontend" />);
+
+        const items = screen.getAllByRole("listitem", { hidden: true });
+        for (const item of items) {
+            expect(item).not.toHaveAttribute("data-hidden");
+            expect(item).not.toHaveAttribute("aria-hidden");
+        }
+
         const moreEl = document.querySelector("p");
         expect(moreEl).toBeInTheDocument();
+        expect(moreEl).not.toHaveAttribute("data-visible");
         expect(moreEl).toHaveAttribute("aria-hidden", "true");
     });
 
