@@ -2,7 +2,13 @@
 import { it, expect, describe } from "@jest/globals";
 
 // local dependencies
-import { techs, getCloud, type Tech, getTileSummary } from "./tech";
+import {
+    techs,
+    getCloud,
+    type Tech,
+    getTileTechs,
+    getTileSummary,
+} from "./tech";
 
 // Small fixture: 4 frontend (mixed levels, out of order), 3 backend, 2 shared.
 // Literal expected values below are correct because this fixture never changes.
@@ -17,6 +23,20 @@ const FX: readonly Tech[] = [
     { name: "Git", area: "shared" },
     { name: "Cursor", area: "shared" },
 ];
+
+describe("getTileTechs – full list helper", () => {
+    it.each(["frontend", "backend"] as const)(
+        "%s: returns all area techs in level order; first 5 match getTileSummary",
+        (area) => {
+            const names = getTileTechs(area);
+            expect(names.length).toBeGreaterThan(0);
+            const { names: summaryNames } = getTileSummary(area);
+            expect(Array.from(names).slice(0, summaryNames.length)).toEqual(
+                summaryNames,
+            );
+        },
+    );
+});
 
 describe("getTileSummary — fixture", () => {
     it("frontend: sorts by level, returns top-N names", () => {

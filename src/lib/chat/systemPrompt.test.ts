@@ -3,7 +3,9 @@ import { it, expect, describe, beforeAll } from "@jest/globals";
 
 // local dependencies
 import { techs } from "@/content/tech";
+import en from "../../../messages/en.json";
 import { projects } from "@/content/projects";
+import { commercial } from "@/content/commercial";
 import { buildSystemPrompt } from "./systemPrompt";
 
 let prompt: string;
@@ -99,6 +101,22 @@ describe("buildSystemPrompt", () => {
 
         it("contains no email address (@ followed by a domain)", () => {
             expect(prompt).not.toMatch(/@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+        });
+    });
+
+    describe("commercial project coverage", () => {
+        it("every commercial item: en description and each highlight appear after the project name", () => {
+            for (const item of commercial) {
+                const { name, description, highlights } =
+                    en.Experience.commercial.items[item.id];
+                const nameIdx = prompt.indexOf(name);
+                expect(nameIdx).toBeGreaterThan(-1);
+                const afterName = prompt.slice(nameIdx);
+                expect(afterName).toContain(description);
+                for (const h of highlights) {
+                    expect(afterName).toContain(h);
+                }
+            }
         });
     });
 
