@@ -38,45 +38,78 @@ test.describe("TechTile — tag visibility and +N count", () => {
                 ] as const) {
                     await page.setViewportSize({ width: vpW, height: vpH });
                     await page.goto(`/${locale}`);
+                    // useFitCount re-measures one rAF after document.fonts.ready;
+                    // wait here so the font is loaded before we start asserting.
+                    await page.evaluate(() =>
+                        document.fonts.ready.then(() => undefined),
+                    );
 
                     const tile = page.getByRole("button", {
                         name: tileLabel(locale, area),
                     });
                     await tile.scrollIntoViewIfNeeded();
 
-                    const result = await tile.evaluate((tileEl) => {
-                        const ul = tileEl.querySelector<HTMLUListElement>("ul");
-                        if (!ul) return null;
+                    let result: {
+                        ulBottom: number;
+                        tagData: { text: string; bottom: number }[];
+                        hiddenCount: number;
+                        totalCount: number;
+                        visibleCount: number;
+                        moreText: string | null;
+                    } | null = null;
 
-                        const ulBottom = ul.getBoundingClientRect().bottom;
-                        const lis = Array.from(
-                            ul.querySelectorAll<HTMLLIElement>("li"),
-                        );
-                        const visibleLis = lis.filter(
-                            (li) => !li.hasAttribute("data-hidden"),
-                        );
+                    // Measurement settles one frame after the web font loads;
+                    // retry until the hidden flags reflect the final layout.
+                    await expect(async () => {
+                        result = await tile.evaluate((tileEl) => {
+                            const ul =
+                                tileEl.querySelector<HTMLUListElement>("ul");
+                            if (!ul) return null;
 
-                        const tagData = visibleLis.map((li) => ({
-                            text: (li.textContent ?? "").trim(),
-                            bottom: li.getBoundingClientRect().bottom,
-                        }));
-
-                        const moreEl =
-                            tileEl.querySelector<HTMLParagraphElement>(
-                                "p[data-visible]",
+                            const ulBottom = ul.getBoundingClientRect().bottom;
+                            const lis = Array.from(
+                                ul.querySelectorAll<HTMLLIElement>("li"),
+                            );
+                            const visibleLis = lis.filter(
+                                (li) => !li.hasAttribute("data-hidden"),
                             );
 
-                        return {
-                            ulBottom,
-                            tagData,
-                            hiddenCount: lis.length - visibleLis.length,
-                            totalCount: lis.length,
-                            visibleCount: visibleLis.length,
-                            moreText: moreEl?.textContent ?? null,
-                        };
-                    });
+                            const tagData = visibleLis.map((li) => ({
+                                text: (li.textContent ?? "").trim(),
+                                bottom: li.getBoundingClientRect().bottom,
+                            }));
 
-                    expect(result).not.toBeNull();
+                            const moreEl =
+                                tileEl.querySelector<HTMLParagraphElement>(
+                                    "p[data-visible]",
+                                );
+
+                            return {
+                                ulBottom,
+                                tagData,
+                                hiddenCount: lis.length - visibleLis.length,
+                                totalCount: lis.length,
+                                visibleCount: visibleLis.length,
+                                moreText: moreEl?.textContent ?? null,
+                            };
+                        });
+
+                        expect(result).not.toBeNull();
+
+                        for (const tag of result!.tagData) {
+                            expect(tag.bottom).toBeLessThanOrEqual(
+                                result!.ulBottom + 0.5,
+                            );
+                        }
+
+                        if (result!.hiddenCount > 0) {
+                            expect(result!.moreText).not.toBeNull();
+                            const num = Number(
+                                result!.moreText?.match(/\d+/)?.[0] ?? "-1",
+                            );
+                            expect(num).toBe(result!.hiddenCount);
+                        }
+                    }).toPass({ timeout: 2000 });
 
                     console.log(
                         `[${locale}][${testInfo.project.name}] ${area} ${vpW}×${vpH}: ` +
@@ -89,20 +122,15 @@ test.describe("TechTile — tag visibility and +N count", () => {
                         console.log(
                             `  tag "${tag.text}" bottom=${tag.bottom.toFixed(1)} ulBottom=${result!.ulBottom.toFixed(1)}`,
                         );
-                        expect(tag.bottom).toBeLessThanOrEqual(
-                            result!.ulBottom + 0.5,
-                        );
                     }
 
                     if (result!.hiddenCount > 0) {
-                        expect(result!.moreText).not.toBeNull();
                         const num = Number(
                             result!.moreText?.match(/\d+/)?.[0] ?? "-1",
                         );
                         console.log(
                             `  +N more num=${num} hiddenCount=${result!.hiddenCount}`,
                         );
-                        expect(num).toBe(result!.hiddenCount);
                     }
 
                     if (vpW === 1280) count1280 = result!.visibleCount;
