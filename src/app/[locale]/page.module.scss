@@ -1,0 +1,15 @@
+// local dependencies
+@use "styles" as *;
+
+.aboveFold {
+    display: flex;
+    flex-direction: column;
+    min-height: min(
+        calc(100svh - var(--header-h)),
+        calc(1100px - var(--header-h))
+    );
+
+    @include below(tablet) {
+        min-height: 0;
+    }
+}
