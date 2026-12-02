@@ -4,8 +4,12 @@
 .card {
     grid-column: 1 / span 3;
     grid-row: 1 / span 2;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+        "topRow navArea"
+        "items  items";
     gap: var(--space-3);
     padding: var(--space-6);
     border-radius: var(--radius-xl);
@@ -15,6 +19,12 @@
     @include below(tablet) {
         grid-column: 1 / -1;
         grid-row: auto;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto;
+        grid-template-areas:
+            "topRow"
+            "items"
+            "navArea";
         gap: var(--space-4);
         padding: var(--space-8);
     }
@@ -22,13 +32,16 @@
     @include below(mobile) {
         grid-column: auto;
         grid-row: auto;
+        padding: var(--space-6);
     }
 }
 
 .topRow {
+    grid-area: topRow;
     display: flex;
-    justify-content: space-between;
     align-items: center;
+    align-self: center;
+    min-width: 0;
 }
 
 .topLeft {
@@ -41,6 +54,11 @@
     @include text(tag);
 
     color: var(--color-muted);
+    white-space: nowrap;
+
+    @include below(tablet) {
+        @include visually-hidden;
+    }
 }
 
 .counter {
@@ -55,6 +73,7 @@
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-sm);
     border: 1px solid;
+    white-space: nowrap;
 }
 
 .badgeCommercial {
@@ -72,15 +91,36 @@
 }
 
 .items {
+    grid-area: items;
     display: grid;
-    flex: 1;
     min-height: 0;
+    min-width: 0;
     grid-template-rows: 1fr;
 
     @include below(tablet) {
-        flex: none;
         min-height: auto;
         grid-template-rows: auto;
+    }
+}
+
+.navArea {
+    grid-area: navArea;
+    display: flex;
+    align-items: center;
+    align-self: center;
+
+    @include below(tablet) {
+        justify-content: center;
+    }
+}
+
+.sharedDots {
+    display: none;
+
+    @include below(tablet) {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
     }
 }
 
@@ -130,16 +170,69 @@
 }
 
 .placeholder {
+    background: var(--color-chip);
+    // Normal flow: placeholderContent fills the frame via flex; overflow on the
+    // frame is still hidden so the border-radius clips background correctly.
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    background: var(--color-chip);
+
+    @include below(tablet) {
+        overflow: visible;
+    }
 }
 
-.placeholderLabel {
-    @include text(tag);
+.placeholderContent {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    flex: 1;
+
+    @include below(tablet) {
+        overflow: visible;
+    }
+}
+
+.highlights {
+    @include text(small);
+
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: 100%;
+
+    li {
+        padding-left: var(--space-4);
+        position: relative;
+        overflow-wrap: break-word;
+
+        &::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--color-accent-text);
+        }
+    }
+    // Phones: the description above already covers the work, so only the first two highlights
+    // are shown — keeps the shared gallery height close to the personal slides. All stay on desktop and in the chat prompt.
+    @include below(tablet) {
+        li:nth-child(n + 3) {
+            display: none;
+        }
+    }
+}
+
+.placeholderNda {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: auto;
+    color: var(--color-muted);
+    flex-shrink: 0;
 }
 
 .placeholderHint {
@@ -159,11 +252,7 @@
 }
 
 .tag {
-    @include text(tag);
-
-    padding: var(--space-1) var(--space-2);
-    border-radius: var(--radius-sm);
-    background: var(--color-chip);
+    @include chip-tag;
 }
 
 .bottomRow {
@@ -193,7 +282,7 @@
     margin-left: auto;
 
     @include below(tablet) {
-        margin-left: 0;
+        display: none;
     }
 }
 

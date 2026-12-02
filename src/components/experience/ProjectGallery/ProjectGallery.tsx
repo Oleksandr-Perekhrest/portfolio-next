@@ -71,7 +71,8 @@ export default function ProjectGallery({
                             className={`${styles.badge} ${styles.badgeCommercial}`}
                             title={t("commercial.ndaHint")}
                         >
-                            {t("commercialBadge")}
+                            {t("commercialBadge")} ·{" "}
+                            {roleLabels[activeSlide.item.role]}
                             <span className={styles.badgeHidden}>
                                 {t("commercial.ndaHint")}
                             </span>
@@ -84,17 +85,6 @@ export default function ProjectGallery({
                         </span>
                     )}
                 </div>
-                {isMultiple && (
-                    <GalleryNav
-                        tone="default"
-                        prevLabel={t("prevProject")}
-                        nextLabel={t("nextProject")}
-                        canPrev={canPrev}
-                        canNext={canNext}
-                        onPrev={prev}
-                        onNext={next}
-                    />
-                )}
             </div>
             <div className={styles.items}>
                 {slides.map((slide, i) => {
@@ -109,41 +99,57 @@ export default function ProjectGallery({
                                 inert={active ? undefined : true}
                             >
                                 <h3 className={styles.name}>
-                                    {t(`commercial.items.${item.id}`)}
+                                    {t(`commercial.items.${item.id}.name`)}
                                 </h3>
                                 <p className={styles.description}>
-                                    {roleLabels[item.role]}
+                                    {t(
+                                        `commercial.items.${item.id}.description`,
+                                    )}
                                 </p>
                                 <div
                                     className={`${styles.imageFrame} ${styles.placeholder}`}
                                 >
-                                    <svg
-                                        aria-hidden="true"
-                                        width="24"
-                                        height="24"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    >
-                                        <rect
-                                            x="3"
-                                            y="11"
-                                            width="18"
-                                            height="11"
-                                            rx="2"
-                                            ry="2"
-                                        />
-                                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                                    </svg>
-                                    <span className={styles.placeholderLabel}>
-                                        {t("commercialBadge")}
-                                    </span>
-                                    <span className={styles.placeholderHint}>
-                                        {t("commercial.ndaHint")}
-                                    </span>
+                                    <div className={styles.placeholderContent}>
+                                        <ul className={styles.highlights}>
+                                            {(
+                                                t.raw(
+                                                    `commercial.items.${item.id}.highlights`,
+                                                ) as string[]
+                                            ).map((h, i) => (
+                                                <li key={i}>{h}</li>
+                                            ))}
+                                        </ul>
+                                        <div className={styles.placeholderNda}>
+                                            <svg
+                                                aria-hidden="true"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            >
+                                                <rect
+                                                    x="3"
+                                                    y="11"
+                                                    width="18"
+                                                    height="11"
+                                                    rx="2"
+                                                    ry="2"
+                                                />
+                                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                            </svg>
+                                            <span
+                                                className={
+                                                    styles.placeholderHint
+                                                }
+                                            >
+                                                {t("commercial.ndaHint")}
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
                                 <ul className={styles.tags}>
                                     {item.stack.map((tag) => (
@@ -254,6 +260,36 @@ export default function ProjectGallery({
                     );
                 })}
             </div>
+            {isMultiple && (
+                <div className={styles.navArea}>
+                    <GalleryNav
+                        tone="default"
+                        prevLabel={t("prevProject")}
+                        nextLabel={t("nextProject")}
+                        canPrev={canPrev}
+                        canNext={canNext}
+                        onPrev={prev}
+                        onNext={next}
+                        centerSlot={
+                            <div
+                                className={styles.sharedDots}
+                                aria-hidden="true"
+                            >
+                                {Array.from({ length: count }, (_, j) => (
+                                    <span
+                                        key={j}
+                                        className={
+                                            j === index
+                                                ? styles.dotActive
+                                                : styles.dot
+                                        }
+                                    />
+                                ))}
+                            </div>
+                        }
+                    />
+                </div>
+            )}
         </div>
     );
 }

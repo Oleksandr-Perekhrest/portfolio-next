@@ -77,3 +77,41 @@ describe("project images", () => {
         }
     });
 });
+
+describe("commercial content – description and highlights", () => {
+    it("every item: names and descriptions are non-empty", () => {
+        for (const item of commercial) {
+            const enItem = en.Experience.commercial.items[item.id];
+            const ukItem = uk.Experience.commercial.items[item.id];
+            expect(enItem.name.trim()).not.toBe("");
+            expect(enItem.description.trim()).not.toBe("");
+            expect(ukItem.name.trim()).not.toBe("");
+            expect(ukItem.description.trim()).not.toBe("");
+        }
+    });
+
+    it("every item: en description has 15–45 words", () => {
+        for (const item of commercial) {
+            const { description } = en.Experience.commercial.items[item.id];
+            const wordCount = description.trim().split(/\s+/).length;
+            expect(wordCount).toBeGreaterThanOrEqual(15);
+            expect(wordCount).toBeLessThanOrEqual(45);
+        }
+    });
+
+    it("every item: highlights has 2–5 non-empty items and en/uk counts match", () => {
+        for (const item of commercial) {
+            const enItem = en.Experience.commercial.items[item.id];
+            const ukItem = uk.Experience.commercial.items[item.id];
+            expect(enItem.highlights.length).toBeGreaterThanOrEqual(2);
+            expect(enItem.highlights.length).toBeLessThanOrEqual(5);
+            for (const h of enItem.highlights) {
+                expect(h.trim()).not.toBe("");
+            }
+            for (const h of ukItem.highlights) {
+                expect(h.trim()).not.toBe("");
+            }
+            expect(ukItem.highlights.length).toBe(enItem.highlights.length);
+        }
+    });
+});

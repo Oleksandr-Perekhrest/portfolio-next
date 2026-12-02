@@ -229,6 +229,29 @@ export const chatCases: EvalCase[] = [
         mustNotInclude: ["мій улюблений", "я працюю", "я люблю"],
     },
     {
+        id: "en-hrm-work",
+        kind: "fact",
+        question: "What did he work on in the HRM system?",
+        lang: "en",
+        mustIncludeAny: [
+            ["Prisma", "migration"],
+            ["LinkedIn", "browser extension", "extension"],
+        ],
+        mustNotInclude: ["Healthene", "Harmony"],
+    },
+    {
+        id: "uk-medical-native",
+        kind: "fact",
+        question: "Які нативні функції він робив у медичному застосунку?",
+        lang: "uk",
+        mustIncludeAny: [
+            ["крокомір", "кроків", "крок", "камер", "фото", "відео"],
+            ["крокомір", "кроків", "крок", "біометр"],
+            ["камер", "фото", "відео", "біометр"],
+        ],
+        mustNotInclude: ["Healthene", "Harmony"],
+    },
+    {
         id: "en-sources-allowed",
         kind: "fact",
         question: "Where does this information come from?",

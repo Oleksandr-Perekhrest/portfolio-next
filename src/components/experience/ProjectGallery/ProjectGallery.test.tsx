@@ -72,7 +72,7 @@ describe("ProjectGallery – real data smoke", () => {
         renderWithIntl(<ProjectGallery />);
         expect(
             screen.getByRole("heading", {
-                name: en.Experience.commercial.items[commercial[0]!.id],
+                name: en.Experience.commercial.items[commercial[0]!.id].name,
             }),
         ).toBeInTheDocument();
     });
@@ -93,7 +93,7 @@ describe("ProjectGallery – fixtures", () => {
         );
         expect(
             screen.getByRole("heading", {
-                name: en.Experience.commercial.items[C1.id],
+                name: en.Experience.commercial.items[C1.id].name,
             }),
         ).toBeInTheDocument();
     });
@@ -176,16 +176,80 @@ describe("ProjectGallery – fixtures", () => {
         expect(
             screen.getByRole("heading", {
                 level: 3,
-                name: en.Experience.commercial.items[C1.id],
+                name: en.Experience.commercial.items[C1.id].name,
             }),
         ).toBeInTheDocument();
     });
 
-    it("commercial slide: shows role label", () => {
+    it("commercial slide: shows role label in badge", () => {
         renderWithIntl(
             <ProjectGallery commercialItems={[C1]} personalProjects={[P1]} />,
         );
-        expect(screen.getByText(roleLabels[C1.role])).toBeInTheDocument();
+        expect(
+            screen.getByTitle(en.Experience.commercial.ndaHint),
+        ).toHaveTextContent(roleLabels[C1.role]);
+    });
+
+    it("commercial slide: description under title matches en.json description", () => {
+        renderWithIntl(
+            <ProjectGallery commercialItems={[C1]} personalProjects={[P1]} />,
+        );
+        expect(
+            screen.getByText(en.Experience.commercial.items[C1.id].description),
+        ).toBeInTheDocument();
+    });
+
+    it("commercial slide: highlights list matches en.json highlights in order", () => {
+        renderWithIntl(
+            <ProjectGallery commercialItems={[C1]} personalProjects={[P1]} />,
+        );
+        const highlights = en.Experience.commercial.items[C1.id].highlights;
+        const allListItems = screen.getAllByRole("listitem");
+        const highlightItems = allListItems.filter((li) =>
+            highlights.includes(li.textContent ?? ""),
+        );
+        expect(highlightItems.map((li) => li.textContent)).toEqual(highlights);
+    });
+
+    it("commercial slide: NDA hint text is inside the same panel as the highlights", () => {
+        renderWithIntl(
+            <ProjectGallery commercialItems={[C1]} personalProjects={[P1]} />,
+        );
+        const highlights = en.Experience.commercial.items[C1.id].highlights;
+        const ndaHint = en.Experience.commercial.ndaHint;
+        const highlightItem = screen
+            .getAllByRole("listitem")
+            .find((li) => li.textContent === highlights[0]);
+        expect(highlightItem).toBeDefined();
+        // The highlight's grandparent wraps both the highlights list and the NDA hint
+        const panel = highlightItem!.parentElement?.parentElement;
+        expect(panel).not.toBeNull();
+        expect(panel!.textContent).toContain(ndaHint);
+    });
+
+    it("uk locale: commercial slide highlights come from uk.json", () => {
+        renderWithIntl(
+            <ProjectGallery commercialItems={[C1]} personalProjects={[P1]} />,
+            { locale: "uk" },
+        );
+        const highlights = uk.Experience.commercial.items[C1.id].highlights;
+        for (const h of highlights) {
+            expect(screen.getByText(h)).toBeInTheDocument();
+        }
+    });
+
+    it("badge: visible text is commercialBadge · role label (excludes hidden span)", () => {
+        renderWithIntl(
+            <ProjectGallery commercialItems={[C1]} personalProjects={[P1]} />,
+        );
+        const badge = screen.getByTitle(en.Experience.commercial.ndaHint);
+        // Strip the visually-hidden span's text from the badge's full textContent
+        const visibleText = badge
+            .textContent!.replace(en.Experience.commercial.ndaHint, "")
+            .trim();
+        expect(visibleText).toBe(
+            `${en.Experience.commercialBadge} · ${roleLabels[C1.role]}`,
+        );
     });
 
     it("commercial slide: shows NDA placeholder text", () => {

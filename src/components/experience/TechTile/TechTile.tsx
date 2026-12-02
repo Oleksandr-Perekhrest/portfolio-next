@@ -6,8 +6,9 @@ import { useTranslations } from "next-intl";
 
 // local dependencies
 import styles from "./TechTile.module.scss";
+import { useFitCount } from "./useFitCount";
+import { getTileTechs } from "@/content/tech";
 import TechCloud from "../TechCloud/TechCloud";
-import { getTileSummary } from "@/content/tech";
 
 type TechTileProps = {
     area: "frontend" | "backend";
@@ -15,8 +16,13 @@ type TechTileProps = {
 
 export default function TechTile({ area }: TechTileProps) {
     const t = useTranslations("Experience");
-    const { names, restCount } = getTileSummary(area);
+    const names = getTileTechs(area);
     const title = area === "frontend" ? "Frontend" : "Backend";
+    const { containerRef, visibleCount } = useFitCount(names.length);
+    const measured = visibleCount !== null;
+    const visible = visibleCount ?? names.length;
+    const restCount = Math.max(0, names.length - visible);
+    const showMore = measured && restCount > 0;
 
     return (
         <Dialog.Root>
@@ -41,8 +47,26 @@ export default function TechTile({ area }: TechTileProps) {
                             <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
                         </svg>
                     </div>
-                    <p className={styles.summary}>{names.join(" · ")}</p>
-                    <p className={styles.more}>
+                    <ul ref={containerRef} className={styles.tags}>
+                        {names.map((name, i) => {
+                            const hidden = measured && i >= visible;
+                            return (
+                                <li
+                                    key={name}
+                                    className={styles.tag}
+                                    data-hidden={hidden ? "" : undefined}
+                                    aria-hidden={hidden || undefined}
+                                >
+                                    {name}
+                                </li>
+                            );
+                        })}
+                    </ul>
+                    <p
+                        className={styles.more}
+                        data-visible={showMore ? "" : undefined}
+                        aria-hidden={showMore ? undefined : true}
+                    >
                         {t("more", { count: restCount })}
                     </p>
                 </button>

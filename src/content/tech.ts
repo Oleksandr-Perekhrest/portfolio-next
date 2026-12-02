@@ -115,6 +115,20 @@ export function getCloud(
     return [...sorted, ...sharedItems];
 }
 
+export function getTileTechs(
+    area: "frontend" | "backend",
+    list: readonly Tech[] = techs,
+): readonly string[] {
+    const areaItems = list.filter(
+        (t): t is FrontendTech | BackendTech => t.area === area,
+    );
+    const sorted = [...areaItems].sort((a, b) => a.level - b.level);
+    return sorted.map((t) => t.name);
+}
+
+// Kept for existing unit tests; no longer used by any component. Prefer
+// `getTileTechs` for the full ordered list and derive the overflow count from
+// what fits in the tile at runtime.
 export function getTileSummary(
     area: "frontend" | "backend",
     limit = 5,
