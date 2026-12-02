@@ -390,3 +390,341 @@ test.describe("Gallery arrow positioning", () => {
         expect(prevBox!.y).toBeLessThan(titleBox!.y);
     });
 });
+
+// ── Test 5: Section rhythm ─────────────────────────────────────────────────────
+// Chromium only: gaps are layout properties, not engine-dependent.
+
+test.describe("Section rhythm — uk", () => {
+    test.beforeEach(({}, testInfo) => {
+        testInfo.skip(
+            testInfo.project.name !== "chromium",
+            "Gap values are layout-dependent; chromium only",
+        );
+    });
+
+    test("1280×900 uk: gap Experience gallery→About card and About→Contact card is 64px (±2)", async ({
+        page,
+    }, testInfo) => {
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await page.goto("/uk");
+
+        await page.evaluate(() => window.scrollTo(0, 0));
+
+        const gallery = page.getByTestId("project-gallery");
+        await gallery.scrollIntoViewIfNeeded();
+
+        const gaps = await page.evaluate(() => {
+            const gallery = document.querySelector(
+                "[data-testid='project-gallery']",
+            );
+            const aboutSection = document.querySelector("#about");
+            const contactSection = document.querySelector("#contact");
+            if (!gallery || !aboutSection || !contactSection) return null;
+
+            // The card is the first child div of the section
+            const aboutCard = aboutSection.querySelector("div");
+            const contactCard = contactSection.querySelector("div");
+            if (!aboutCard || !contactCard) return null;
+
+            const galleryBottom = gallery.getBoundingClientRect().bottom;
+            const aboutCardTop = aboutCard.getBoundingClientRect().top;
+            const aboutCardBottom = aboutCard.getBoundingClientRect().bottom;
+            const contactCardTop = contactCard.getBoundingClientRect().top;
+
+            return {
+                gap1: aboutCardTop - galleryBottom,
+                gap2: contactCardTop - aboutCardBottom,
+            };
+        });
+
+        expect(gaps).not.toBeNull();
+        console.log(
+            `[${testInfo.project.name}] 1280×900 uk section gaps: Experience→About=${gaps!.gap1.toFixed(1)}px About→Contact=${gaps!.gap2.toFixed(1)}px`,
+        );
+        expect(Math.abs(gaps!.gap1 - 64)).toBeLessThanOrEqual(2);
+        expect(Math.abs(gaps!.gap2 - 64)).toBeLessThanOrEqual(2);
+    });
+
+    test("375×812 uk: gaps hero→Experience card, Experience→About card, About→Contact card are 48px (±2)", async ({
+        page,
+    }, testInfo) => {
+        await page.setViewportSize({ width: 375, height: 812 });
+        await page.goto("/uk");
+        await page.evaluate(() => window.scrollTo(0, 0));
+
+        const gaps = await page.evaluate(() => {
+            const heroSection = document.querySelector(
+                "section:first-of-type",
+            ) as HTMLElement | null;
+            const gallery = document.querySelector(
+                "[data-testid='project-gallery']",
+            );
+            const aboutSection = document.querySelector("#about");
+            const contactSection = document.querySelector("#contact");
+
+            if (!heroSection || !gallery || !aboutSection || !contactSection)
+                return null;
+
+            const aboutCard = aboutSection.querySelector("div");
+            const contactCard = contactSection.querySelector("div");
+            if (!aboutCard || !contactCard) return null;
+
+            // The hero→experience gap = hero.paddingBottom + experience.marginTop.
+            // Measure from hero inner content bottom (heroSection.bottom minus its
+            // padding-bottom) to gallery top to capture this combined whitespace.
+            const heroStyle = window.getComputedStyle(heroSection);
+            const heroPaddingBottom = parseFloat(heroStyle.paddingBottom);
+            const heroContentBottom =
+                heroSection.getBoundingClientRect().bottom - heroPaddingBottom;
+            const galleryTop = gallery.getBoundingClientRect().top;
+            const aboutCardTop = aboutCard.getBoundingClientRect().top;
+            const aboutCardBottom = aboutCard.getBoundingClientRect().bottom;
+            const contactCardTop = contactCard.getBoundingClientRect().top;
+
+            // At 375×812 the grid is 1-column; the last Experience item is the
+            // backend TechTile. Use the experience section's bottom as proxy.
+            const experienceSection = document.querySelector("#experience");
+            const experienceBottom = experienceSection
+                ? experienceSection.getBoundingClientRect().bottom
+                : gallery.getBoundingClientRect().bottom;
+
+            return {
+                heroToExperience: galleryTop - heroContentBottom,
+                experienceToAbout: aboutCardTop - experienceBottom,
+                aboutToContact: contactCardTop - aboutCardBottom,
+            };
+        });
+
+        expect(gaps).not.toBeNull();
+        console.log(
+            `[${testInfo.project.name}] 375×812 uk gaps: hero→exp=${gaps!.heroToExperience.toFixed(1)}px exp→about=${gaps!.experienceToAbout.toFixed(1)}px about→contact=${gaps!.aboutToContact.toFixed(1)}px`,
+        );
+        expect(Math.abs(gaps!.heroToExperience - 48)).toBeLessThanOrEqual(2);
+        expect(Math.abs(gaps!.experienceToAbout - 48)).toBeLessThanOrEqual(2);
+        expect(Math.abs(gaps!.aboutToContact - 48)).toBeLessThanOrEqual(2);
+    });
+});
+
+// ── Test 6: Section titles visually hidden ─────────────────────────────────────
+// Chromium only.
+
+test.describe("Section h2 titles — visually hidden", () => {
+    test.beforeEach(({}, testInfo) => {
+        testInfo.skip(
+            testInfo.project.name !== "chromium",
+            "Visual-hidden check is layout-independent; chromium only",
+        );
+    });
+
+    for (const locale of ["en", "uk"] as const) {
+        const labels =
+            locale === "en"
+                ? {
+                      experience: "Experience",
+                      about: "About",
+                      contact: "Contact",
+                  }
+                : {
+                      experience: "Досвід",
+                      about: "Про мене",
+                      contact: "Контакти",
+                  };
+
+        test(`${locale}: each section h2 (Experience, About, Contact) exists and is visually hidden (bounding box ≤ 1px)`, async ({
+            page,
+        }, testInfo) => {
+            await page.setViewportSize({ width: 1280, height: 900 });
+            await page.goto(`/${locale}`);
+
+            for (const label of Object.values(labels)) {
+                const h2 = page.getByRole("heading", {
+                    level: 2,
+                    name: label,
+                });
+                await expect(h2).toBeAttached();
+
+                const box = await h2.boundingBox();
+                console.log(
+                    `[${testInfo.project.name}] ${locale} h2 "${label}": box=${JSON.stringify(box)}`,
+                );
+                // Visually hidden: width and height ≤ 1px
+                expect(box).not.toBeNull();
+                expect(box!.width).toBeLessThanOrEqual(1);
+                expect(box!.height).toBeLessThanOrEqual(1);
+            }
+        });
+    }
+});
+
+// ── Test 7: Keywords layout at 320×640 ────────────────────────────────────────
+// Chromium + webkit.
+
+test.describe("Hero keywords — single line items and gap at 320×640 uk", () => {
+    test.beforeEach(({}, testInfo) => {
+        testInfo.skip(
+            testInfo.project.name === "mobile-chrome",
+            "Viewport is set per test; mobile-chrome duplicates chromium results",
+        );
+    });
+
+    test("320×640 uk: every keyword renders on a single line and horizontal gap ≥ 16px", async ({
+        page,
+    }, testInfo) => {
+        await page.setViewportSize({ width: 320, height: 640 });
+        await page.goto("/uk");
+
+        await page.evaluate(() => document.fonts.ready.then(() => undefined));
+
+        const result = await page.evaluate(() => {
+            // Find the keywords ul — it's the ul containing the keyword li items in the Hero section
+            const heroSection = document.querySelector("section");
+            if (!heroSection) return null;
+            const ul = heroSection.querySelector("ul");
+            if (!ul) return null;
+
+            const items = Array.from(ul.querySelectorAll("li"));
+            if (items.length === 0) return null;
+
+            const rects = items.map((li) => li.getBoundingClientRect());
+            const minHeight = Math.min(...rects.map((r) => r.height));
+            const maxHeight = Math.max(...rects.map((r) => r.height));
+
+            // Find pairs of items on the same line (same or close top values)
+            // and measure horizontal gap
+            type Rect = {
+                top: number;
+                left: number;
+                right: number;
+                height: number;
+                text: string;
+            };
+            const rectData: Rect[] = rects.map((r, i) => ({
+                top: r.top,
+                left: r.left,
+                right: r.right,
+                height: r.height,
+                text: items[i]!.textContent ?? "",
+            }));
+
+            // Group by line (items with top within 2px of each other)
+            const lines: Rect[][] = [];
+            for (const item of rectData) {
+                const line = lines.find((l) =>
+                    l.some((other) => Math.abs(other.top - item.top) < 2),
+                );
+                if (line) {
+                    line.push(item);
+                } else {
+                    lines.push([item]);
+                }
+            }
+
+            // For lines with ≥2 items, compute min horizontal gap
+            let minHorizontalGap = Infinity;
+            for (const line of lines) {
+                if (line.length < 2) continue;
+                const sorted = line.slice().sort((a, b) => a.left - b.left);
+                for (let i = 1; i < sorted.length; i++) {
+                    const gap = sorted[i]!.left - sorted[i - 1]!.right;
+                    if (gap < minHorizontalGap) minHorizontalGap = gap;
+                }
+            }
+
+            return {
+                itemCount: items.length,
+                minHeight,
+                maxHeight,
+                heightDiff: maxHeight - minHeight,
+                minHorizontalGap:
+                    minHorizontalGap === Infinity ? null : minHorizontalGap,
+                lineCount: lines.length,
+                linesWithMultiple: lines.filter((l) => l.length >= 2).length,
+            };
+        });
+
+        expect(result).not.toBeNull();
+        console.log(
+            `[${testInfo.project.name}] 320×640 uk keywords: items=${result!.itemCount} minH=${result!.minHeight.toFixed(1)} maxH=${result!.maxHeight.toFixed(1)} heightDiff=${result!.heightDiff.toFixed(1)} minHGap=${result!.minHorizontalGap?.toFixed(1) ?? "n/a"} lines=${result!.lineCount} linesWithMultiple=${result!.linesWithMultiple}`,
+        );
+
+        // Every keyword item has the same height (single-line items) ±1px
+        expect(result!.heightDiff).toBeLessThanOrEqual(1);
+
+        // If any items share a line, horizontal gap ≥ 16px
+        if (result!.minHorizontalGap !== null) {
+            expect(result!.minHorizontalGap).toBeGreaterThanOrEqual(16);
+        }
+    });
+});
+
+// ── Test 8: About timeline visible without trigger click ───────────────────────
+// Chromium only.
+
+test.describe("About timeline — visible without trigger click", () => {
+    test.beforeEach(({}, testInfo) => {
+        testInfo.skip(
+            testInfo.project.name !== "chromium",
+            "Journey item visibility is layout-independent; chromium only",
+        );
+    });
+
+    for (const [vpW, vpH] of [
+        [1280, 900],
+        [375, 812],
+    ] as const) {
+        test(`${vpW}×${vpH} uk: first and last journey items visible without clicking trigger`, async ({
+            page,
+        }, testInfo) => {
+            await page.setViewportSize({ width: vpW, height: vpH });
+            await page.goto("/uk");
+
+            const aboutSection = page.locator("#about");
+            await aboutSection.scrollIntoViewIfNeeded();
+
+            // The trigger button (Якщо коротко) must NOT have been clicked
+            const trigger = aboutSection.getByRole("button", {
+                name: /Якщо коротко/,
+            });
+            await expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+            // Find first and last journey items rendered in the timeline
+            const result = await aboutSection.evaluate((section) => {
+                const ol = section.querySelector("ol");
+                if (!ol) return null;
+                const items = Array.from(ol.querySelectorAll("li"));
+                if (items.length === 0) return null;
+
+                const first = items[0]!;
+                const last = items[items.length - 1]!;
+
+                function isVisible(el: Element): boolean {
+                    const style = window.getComputedStyle(el);
+                    if (
+                        style.display === "none" ||
+                        style.visibility === "hidden" ||
+                        style.opacity === "0"
+                    )
+                        return false;
+                    const rect = el.getBoundingClientRect();
+                    return rect.width > 0 && rect.height > 0;
+                }
+
+                return {
+                    totalItems: items.length,
+                    firstText: first.textContent?.trim() ?? "",
+                    lastText: last.textContent?.trim() ?? "",
+                    firstVisible: isVisible(first),
+                    lastVisible: isVisible(last),
+                };
+            });
+
+            expect(result).not.toBeNull();
+            console.log(
+                `[${testInfo.project.name}] ${vpW}×${vpH} uk journey: total=${result!.totalItems} first="${result!.firstText}" firstVisible=${result!.firstVisible} last="${result!.lastText}" lastVisible=${result!.lastVisible}`,
+            );
+
+            expect(result!.firstVisible).toBe(true);
+            expect(result!.lastVisible).toBe(true);
+        });
+    }
+});

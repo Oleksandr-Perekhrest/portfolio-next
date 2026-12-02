@@ -1,12 +1,16 @@
 // outsource dependencies
-import { screen } from "@testing-library/react";
-import { it, expect, describe } from "@jest/globals";
+import { screen, cleanup } from "@testing-library/react";
+import { it, expect, describe, afterEach } from "@jest/globals";
 
 // local dependencies
 import Hero from "./Hero";
+import en from "../../../messages/en.json";
+import uk from "../../../messages/uk.json";
 import { renderWithIntl } from "@/test/renderWithIntl";
 
 describe("Hero", () => {
+    afterEach(cleanup);
+
     it("renders h1 with title", () => {
         renderWithIntl(<Hero />);
         expect(
@@ -14,13 +18,41 @@ describe("Hero", () => {
         ).toBeInTheDocument();
     });
 
-    it("renders keywords", () => {
-        renderWithIntl(<Hero />);
-        expect(
-            screen.getByText(
-                "Full-stack · React · Next.js · Node.js · React Native",
-            ),
-        ).toBeInTheDocument();
+    describe("keywords list", () => {
+        it("en: keyword list items match Hero.keywords from en.json in order", () => {
+            renderWithIntl(<Hero />);
+            const items = screen
+                .getAllByRole("listitem")
+                .filter((li) =>
+                    en.Hero.keywords.includes(
+                        li.textContent as (typeof en.Hero.keywords)[number],
+                    ),
+                );
+            expect(items).toHaveLength(en.Hero.keywords.length);
+            items.forEach((item, i) => {
+                expect(item.textContent).toBe(en.Hero.keywords[i]);
+            });
+        });
+
+        it("uk: keyword list items match Hero.keywords from uk.json in order", () => {
+            renderWithIntl(<Hero />, { locale: "uk" });
+            const items = screen
+                .getAllByRole("listitem")
+                .filter((li) =>
+                    uk.Hero.keywords.includes(
+                        li.textContent as (typeof uk.Hero.keywords)[number],
+                    ),
+                );
+            expect(items).toHaveLength(uk.Hero.keywords.length);
+            items.forEach((item, i) => {
+                expect(item.textContent).toBe(uk.Hero.keywords[i]);
+            });
+        });
+
+        it("hero text does not contain '·'", () => {
+            const { container } = renderWithIntl(<Hero />);
+            expect(container.textContent).not.toContain("·");
+        });
     });
 
     it("renders lead", () => {
