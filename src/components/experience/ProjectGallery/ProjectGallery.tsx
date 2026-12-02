@@ -107,6 +107,7 @@ export default function ProjectGallery({
                                 key={item.id}
                                 className={`${styles.item}${active ? "" : ` ${styles.hidden}`}`}
                                 aria-hidden={active ? undefined : true}
+                                inert={active ? undefined : true}
                             >
                                 <h3 className={styles.name}>
                                     {t(`commercial.items.${item.id}.name`)}
@@ -200,6 +201,7 @@ export default function ProjectGallery({
                             key={project.id}
                             className={`${styles.item}${active ? "" : ` ${styles.hidden}`}`}
                             aria-hidden={active ? undefined : true}
+                            inert={active ? undefined : true}
                         >
                             <h3 className={styles.name}>{project.name}</h3>
                             <p className={styles.description}>
@@ -225,10 +227,7 @@ export default function ProjectGallery({
                                 ))}
                             </ul>
                             <div className={styles.bottomRow}>
-                                <div
-                                    className={styles.links}
-                                    inert={active ? undefined : true}
-                                >
+                                <div className={styles.links}>
                                     <ButtonLink
                                         href={project.demo.url}
                                         variant="inverse"
