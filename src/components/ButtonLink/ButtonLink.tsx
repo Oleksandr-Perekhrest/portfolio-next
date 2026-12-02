@@ -7,7 +7,7 @@ import styles from "./ButtonLink.module.scss";
 
 type ButtonLinkProps = {
     href: string;
-    variant: "primary" | "secondary" | "inverse" | "outline";
+    variant: "primary" | "secondary" | "inverse";
     size?: "md" | "sm";
     external?: boolean;
     download?: boolean | string;

@@ -49,16 +49,6 @@
     }
 }
 
-.outline {
-    background: transparent;
-    color: var(--color-ink);
-    border: 1.5px solid var(--color-ink);
-
-    &:hover {
-        background: var(--color-chip);
-    }
-}
-
 .newTab {
     @include visually-hidden;
 }
