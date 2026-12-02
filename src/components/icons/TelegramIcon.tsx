@@ -1,3 +1,6 @@
+// outsource dependencies
+import { siTelegram } from "simple-icons";
+
 type TelegramIconProps = {
     size?: number;
 };
@@ -9,14 +12,9 @@ export default function TelegramIcon({ size = 18 }: TelegramIconProps) {
             width={size}
             height={size}
             viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            fill="currentColor"
         >
-            <path d="M21 4L3 11l6 2 2 6 3-4 5 4 2-15z" />
-            <path d="M9 13l8-6" />
+            <path d={siTelegram.path} />
         </svg>
     );
 }
