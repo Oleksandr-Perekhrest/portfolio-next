@@ -41,7 +41,7 @@ Bilingual (EN/UK) personal portfolio of a Web Engineer built with Next.js App Ro
 
 - [src/proxy.ts](src/proxy.ts) instead of `middleware.ts` — Next.js 16 picks up `src/proxy.ts` by file convention; it exports `next-intl`'s `createMiddleware(routing)` directly.
 - [src/app/\[locale\]/opengraph-image.tsx](src/app/%5Blocale%5D/opengraph-image.tsx) and [src/app/icon.tsx](src/app/icon.tsx) — OG image and favicon generated at build time via `ImageResponse`; no static assets to maintain.
-- [src/components/experience/CommercialGallery/CommercialGallery.module.scss](src/components/experience/CommercialGallery/CommercialGallery.module.scss) — all carousel items share `grid-area: 1/1` and hidden items use `visibility: hidden` (not `display: none`), so the card height is always that of the tallest item.
+- [src/components/experience/ProjectGallery/ProjectGallery.module.scss](src/components/experience/ProjectGallery/ProjectGallery.module.scss) — all carousel items share `grid-area: 1/1` and hidden items use `visibility: hidden` (not `display: none`), so the card height is always that of the tallest item. On phones the commercial highlights panel grows with its content (the frame's `aspect-ratio` acts as the minimum) and shows only the first two highlights.
 - [src/content/\*.test.ts](src/content) — tests derive all expectations from content data arrays; adding a project, tech, or commercial entry automatically validates key parity without updating any test counts.
 - [src/i18n/routing.ts](src/i18n/routing.ts) — `localeDetection: true` with `localePrefix: "always"` means `/en` and `/uk` are always explicit; no ambiguous root route.
 
@@ -112,11 +112,19 @@ Both variables are optional for local development; if absent the contact form re
    }
    ```
 
-2. Add the display name under `Experience.commercial.items` in both [messages/en.json](messages/en.json) and [messages/uk.json](messages/uk.json):
+2. Add the texts under `Experience.commercial.items` in both [messages/en.json](messages/en.json) and [messages/uk.json](messages/uk.json):
 
    ```json
-   "items": { "myProject": "My project title" }
+   "items": {
+     "myProject": {
+       "name": "My project title",
+       "description": "One or two sentences, 25–30 words: what the product is and what I did there.",
+       "highlights": ["First highlight", "Second highlight", "Third highlight"]
+     }
+   }
    ```
+
+   The description goes under the title, the highlights into the NDA panel (3–4 short items; phones show the first two). The AI chat prompt picks up all three fields from `en.json` automatically.
 
 The `id` type is derived from `en.json` at compile time, so TypeScript rejects an id that has no matching key. The content test in [src/content/content.test.ts](src/content/content.test.ts) verifies key parity with `uk.json`. The item appears in the shared projects carousel, before the personal projects.
 
