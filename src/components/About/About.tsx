@@ -37,6 +37,28 @@ export default function About() {
                         ))}
                     </ul>
                 </div>
+                <div className={styles.timeline}>
+                    <ol className={styles.journey}>
+                        {journey.map((entry, index) => {
+                            const isAccent = index >= journey.length - 2;
+                            return (
+                                <li
+                                    key={entry.id}
+                                    className={`${styles.step}${isAccent ? ` ${styles.stepAccent}` : ""}`}
+                                >
+                                    <span className={styles.year}>
+                                        {entry.year === "now"
+                                            ? t("now")
+                                            : entry.year}
+                                    </span>
+                                    <span className={styles.stepTitle}>
+                                        {t(`journey.${entry.id}`)}
+                                    </span>
+                                </li>
+                            );
+                        })}
+                    </ol>
+                </div>
                 <Collapsible.Root>
                     <h3 className={styles.heading}>
                         <Collapsible.Trigger className={styles.trigger}>
@@ -66,29 +88,6 @@ export default function About() {
                         <div className={styles.contentInner}>
                             <div className={styles.contentBody}>
                                 <p className={styles.intro}>{t("intro")}</p>
-                                <ol className={styles.journey}>
-                                    {journey.map((entry, index) => {
-                                        const isAccent =
-                                            index >= journey.length - 2;
-                                        return (
-                                            <li
-                                                key={entry.id}
-                                                className={`${styles.step}${isAccent ? ` ${styles.stepAccent}` : ""}`}
-                                            >
-                                                <span className={styles.year}>
-                                                    {entry.year === "now"
-                                                        ? t("now")
-                                                        : entry.year}
-                                                </span>
-                                                <span
-                                                    className={styles.stepTitle}
-                                                >
-                                                    {t(`journey.${entry.id}`)}
-                                                </span>
-                                            </li>
-                                        );
-                                    })}
-                                </ol>
                             </div>
                         </div>
                     </Collapsible.Content>

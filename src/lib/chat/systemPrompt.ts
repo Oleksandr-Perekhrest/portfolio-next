@@ -28,7 +28,7 @@ function rulesSection(): string {
 function heroSection(): string {
     return `### Hero
 Title: ${en.Hero.title}
-Keywords: ${en.Hero.keywords}
+Keywords: ${en.Hero.keywords.join(", ")}
 Pitch: ${en.Hero.lead}`;
 }
 

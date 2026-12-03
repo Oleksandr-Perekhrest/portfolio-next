@@ -129,4 +129,12 @@ describe("buildSystemPrompt", () => {
             expect(rulesContent).toContain("<about_extended>");
         });
     });
+
+    describe("Hero.keywords coverage", () => {
+        it("prompt contains every keyword from en.Hero.keywords", () => {
+            for (const keyword of en.Hero.keywords) {
+                expect(prompt).toContain(keyword);
+            }
+        });
+    });
 });

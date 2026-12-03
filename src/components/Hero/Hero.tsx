@@ -13,7 +13,11 @@ export default function Hero() {
             <div className={styles.inner}>
                 <div className={styles.content}>
                     <h1 className={styles.title}>{t("title")}</h1>
-                    <p className={styles.keywords}>{t("keywords")}</p>
+                    <ul className={styles.keywords}>
+                        {(t.raw("keywords") as string[]).map((kw) => (
+                            <li key={kw}>{kw}</li>
+                        ))}
+                    </ul>
                     <p className={styles.lead}>{t("lead")}</p>
                 </div>
                 <div className={styles.actions}>

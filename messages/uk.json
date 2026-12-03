@@ -40,7 +40,7 @@
   },
   "Hero": {
     "title": "Web Engineer",
-    "keywords": "Full-stack · React · Next.js · Node.js · React Native",
+    "keywords": ["Full-stack", "React", "Next.js", "Node.js", "React Native"],
     "lead": "Створюю веб- і мобільні продукти від початку до кінця — від складних форм і порталів на React до API на Node.js, баз даних і деплою.",
     "contact": "Зв’язатися",
     "cv": {
