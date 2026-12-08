@@ -81,6 +81,7 @@ export const techs: readonly Tech[] = [
     { name: "zod", area: "backend", level: 3 },
     { name: "Vitest", area: "backend", level: 3 },
     { name: "Supertest", area: "backend", level: 3 },
+    { name: "Testcontainers", area: "backend", level: 3 },
     { name: "Vercel AI SDK", area: "backend", level: 3 },
     { name: "Claude API", area: "backend", level: 3 },
     { name: "GitHub Actions", area: "backend", level: 4 },
