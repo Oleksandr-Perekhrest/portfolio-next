@@ -1,8 +1,11 @@
 // outsource dependencies
 import { test, expect } from "@playwright/test";
 
-// CV PDF path — from src/content/cv.ts (en locale)
-const EN_PDF_PATH = "/cv/CV-Perekhrest-Oleksandr-Web-Engineer-EN.pdf";
+// local dependencies
+import { getCvPath } from "../src/content/cv";
+
+// CV PDF path derived from src/content/cv.ts (en locale)
+const EN_PDF_PATH = getCvPath("en");
 
 test.describe("Security headers", () => {
     // Headers are browser-independent; running in all projects would triple

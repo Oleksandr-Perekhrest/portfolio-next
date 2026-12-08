@@ -137,4 +137,14 @@ describe("buildSystemPrompt", () => {
             }
         });
     });
+
+    describe("job title", () => {
+        it("contains 'Full-Stack Developer'", () => {
+            expect(prompt).toContain("Full-Stack Developer");
+        });
+
+        it("does not contain 'Web Engineer'", () => {
+            expect(prompt).not.toContain("Web Engineer");
+        });
+    });
 });

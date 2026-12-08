@@ -4,12 +4,13 @@ import { screen, cleanup } from "@testing-library/react";
 
 // local dependencies
 import Home from "./page";
+import en from "../../../messages/en.json";
 import { renderWithIntl } from "@/test/renderWithIntl";
 
-test("renders h1 with Web Engineer", () => {
+test("renders h1 with Hero.title from en.json", () => {
     renderWithIntl(<Home />);
     expect(
-        screen.getByRole("heading", { level: 1, name: "Web Engineer" }),
+        screen.getByRole("heading", { level: 1, name: en.Hero.title }),
     ).toBeInTheDocument();
     cleanup();
 });

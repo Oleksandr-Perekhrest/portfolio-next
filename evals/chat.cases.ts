@@ -19,6 +19,14 @@ export type EvalCase = {
 export const chatCases: EvalCase[] = [
     // Facts about Oleksandr
     {
+        id: "en-job-title",
+        kind: "fact",
+        question: "What is his current job title?",
+        lang: "en",
+        mustIncludeAny: [["Full-Stack Developer"]],
+        mustNotInclude: ["Web Engineer"],
+    },
+    {
         id: "en-web-experience",
         kind: "fact",
         question: "What is his web development experience?",

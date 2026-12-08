@@ -14,7 +14,7 @@ describe("Hero", () => {
     it("renders h1 with title", () => {
         renderWithIntl(<Hero />);
         expect(
-            screen.getByRole("heading", { level: 1, name: "Web Engineer" }),
+            screen.getByRole("heading", { level: 1, name: en.Hero.title }),
         ).toBeInTheDocument();
     });
 

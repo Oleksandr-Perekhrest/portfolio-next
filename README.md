@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Oleksandr-Perekhrest/portfolio-next/actions/workflows/ci.yml/badge.svg)](https://github.com/Oleksandr-Perekhrest/portfolio-next/actions/workflows/ci.yml)
 
-Bilingual (EN/UK) personal portfolio of a Web Engineer built with Next.js App Router, statically generated and deployed to Vercel. Includes a project gallery, commercial experience, tech stack, downloadable CV, and a contact form backed by Resend.
+Bilingual (EN/UK) personal portfolio of a Full-Stack Developer built with Next.js App Router, statically generated and deployed to Vercel. Includes a project gallery, commercial experience, tech stack, downloadable CV, and a contact form backed by Resend.
 
 **Live site:** https://o-perekhrest.vercel.app
 
@@ -182,8 +182,8 @@ Add an entry to [src/content/tech.ts](src/content/tech.ts):
 ### d. CV PDFs
 
 1. Drop the PDF files in `public/cv/` following the naming convention already in use:
-   - `CV-Perekhrest-Oleksandr-Web-Engineer-EN.pdf`
-   - `CV-Perekhrest-Oleksandr-Web-Engineer-UA.pdf`
+   - `CV-Perekhrest-Oleksandr-Full-Stack-Developer-EN.pdf`
+   - `CV-Perekhrest-Oleksandr-Full-Stack-Developer-UA.pdf`
 
 2. If you rename the files, update the paths in every place that references the current names (confirmed with `git grep`):
    - [src/content/cv.ts](src/content/cv.ts) — the path map

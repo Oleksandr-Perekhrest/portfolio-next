@@ -11,11 +11,12 @@ import {
 
 // local dependencies
 import CvActions from "./CvActions";
+import { getCvPath } from "@/content/cv";
 import { breakpoints } from "@/lib/breakpoints";
 import { renderWithIntl } from "@/test/renderWithIntl";
 
-const EN_PDF = "/cv/CV-Perekhrest-Oleksandr-Web-Engineer-EN.pdf";
-const UK_PDF = "/cv/CV-Perekhrest-Oleksandr-Web-Engineer-UA.pdf";
+const EN_PDF = getCvPath("en");
+const UK_PDF = getCvPath("uk");
 
 function mockMatchMedia(matches: boolean): void {
     Object.defineProperty(window, "matchMedia", {

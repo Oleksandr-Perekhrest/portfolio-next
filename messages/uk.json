@@ -3,8 +3,8 @@
     "skipLink": "Перейти до вмісту"
   },
   "Metadata": {
-    "title": "Олександр Перехрест — Web Engineer",
-    "description": "Олександр Перехрест — веб-інженер: React, Next.js, Node.js і React Native. Проєкти, досвід і контакти."
+    "title": "Олександр Перехрест — Full-Stack Developer",
+    "description": "Олександр Перехрест — full-stack-розробник: React, Next.js, Node.js і React Native. Проєкти, досвід і контакти."
   },
   "NotFound": {
     "title": "Сторінку не знайдено",
@@ -14,7 +14,7 @@
   "Header": {
     "brand": {
       "name": "Олександр Перехрест",
-      "role": "Web Engineer",
+      "role": "Full-Stack Developer",
       "initials": "OP"
     },
     "nav": {
@@ -39,8 +39,8 @@
     "nameUk": "Українська"
   },
   "Hero": {
-    "title": "Web Engineer",
-    "keywords": ["Full-stack", "React", "Next.js", "Node.js", "React Native"],
+    "title": "Full-Stack Developer",
+    "keywords": ["React", "Next.js", "Node.js", "TypeScript", "PostgreSQL"],
     "lead": "Створюю веб- і мобільні продукти від початку до кінця — від складних форм і порталів на React до API на Node.js, баз даних і деплою.",
     "contact": "Зв’язатися",
     "cv": {

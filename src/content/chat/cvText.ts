@@ -1,63 +1,61 @@
-// Text of the English CV (public/cv/CV-Perekhrest-Oleksandr-Web-Engineer-EN.pdf) for the chat system prompt.
+// Text of the English CV (public/cv/CV-Perekhrest-Oleksandr-Full-Stack-Developer-EN.pdf) for the chat system prompt.
 // Phone and email are left out on purpose: the chat sends visitors to the contact form instead.
 // Keep in sync with the PDF when the CV changes.
 export const cvText = `
-# Oleksandr Perekhrest — Web Engineer
-React · React Native · Next.js · Node.js · TypeScript. Kyiv, Ukraine.
+# Oleksandr Perekhrest — Full-Stack Developer
+React · Next.js · Node.js · TypeScript · PostgreSQL. Kyiv, Ukraine.
 
 ## Profile
-Web Engineer with 3+ years of experience in React, React Native and TypeScript, building and maintaining web and mobile applications. Experienced in modernizing legacy applications, implementing complex UI workflows, integrating native mobile functionality and developing features for healthcare platforms. Hands-on backend work with Node.js, Prisma and PostgreSQL, plus public full-stack projects with automated tests, CI and deployment. AI-assisted development with Claude Code is part of his daily workflow.
+Full-stack developer with a strong frontend focus and 3+ years of experience in React, TypeScript and React Native. Building and modernizing a multi-portal healthcare platform: role-based portals, complex form workflows, legacy refactoring and toolchain upgrades, with Protected Health Information (PHI) under HIPAA. Backend work with Node.js, Express, Prisma and PostgreSQL, including migrations and integration tests, plus public full-stack projects with automated tests, CI and deployment. AI-assisted development with Claude Code is part of my daily workflow.
 
 ## Commercial experience
-Web Engineer (Frontend), Intelliceed, Feb 2024 – present.
+Full-Stack Developer, Intelliceed, Feb 2024 – present.
+Joined as Front-End Engineer, grew into full-stack work.
 
-Project 1: Healthcare platform (web and mobile). Stack: React, React Native, TypeScript, Redux, redux-saga, Vite, React 19, Tailwind CSS, SCSS.
-- Developing and evolving legacy web portals (React, Redux, redux-saga, redux-form, Bootstrap, SCSS).
-- Multi-step wizards (patient onboarding, meal and exercise plans, recipes) with dynamic fields and multi-level validation.
-- Recursive catalog trees with drag-and-drop; rendering optimization with memoization.
-- Refactoring class components into functional ones, upgrading outdated libraries; legacy audit and modernization plan.
-- Adapting existing screens for mobile: login, sign-up, main pages, complex forms.
-- React Native: new features and optimization; native modules (step counter, photo and video capture, voice messages, biometric authentication); second language (i18next); bug fixing in push notifications and deep links.
+Project 1: Healthcare Platform — 4 web portals and a mobile app; PHI under HIPAA.
+Tech stack: React, Redux, redux-saga, TypeScript, Vite, Tailwind CSS, SCSS, React Native.
+- Built end-to-end support for 4 new clinical staff roles across the admin and provider portals: role-based layouts, 50+ routed pages, 40+ redux-saga controllers.
+- Developed new feature modules from scratch: physical activity plans (aerobic, resistance, stretching), feedback management, rewards configuration, patient eligibility, email address change workflow.
+- Multi-step wizards (patient onboarding, meal and exercise plans) with dynamic fields and multi-level validation; recursive catalog trees with drag-and-drop.
+- Refactored 70+ class components into function components with hooks; migrated 25 feature modules to an in-house state-controller library.
+- Modernized the build toolchain of production apps: CRA 3 → 5, Node 12 → 20 (Docker), node-sass → Dart Sass, axios 0.19 → 1.x, addressing critical dependency vulnerabilities.
+- Migrated drag-and-drop from react-dnd 7 to 14 (HOC → hooks) across 79 files.
 - New portal features: Vite, React 19, TypeScript, Tailwind CSS, React Hook Form.
-- Working with protected health information (PHI) in line with HIPAA requirements.
+- React Native: native features (biometrics, camera and video, voice messages, step counter), App Store and Google Play releases; upgraded React Native from 0.68 to 0.88 (JavaScript → TypeScript, RTK Query).
 
-Project 2: HRM system. Stack: Next.js, TypeScript, Node.js, Prisma, PostgreSQL, Jest.
-- Updating endpoints as part of a legacy controller refactor, table changes and migrations (Prisma, PostgreSQL), Jest tests.
-- UI improvements in the Next.js frontend (App Router, TypeScript, Tailwind CSS).
-- Browser extension (vanilla JavaScript, HTML, CSS): LinkedIn profile parser and a candidate-creation form for the HRM system.
+Project 2: HRM System.
+Tech stack: Node.js, Express, TypeScript, Prisma, PostgreSQL, Jest, Testcontainers, Next.js.
+- Refactored a legacy posts module into a new REST controller and service layer: 3 Prisma migrations (new table, data copy, legacy table removal) with rollback scripts; phased deprecation of legacy endpoints (HTTP 410).
+- Wrote 97 Jest integration tests against a real PostgreSQL database via Testcontainers.
+- Moved the Next.js blog and admin pages to the new paginated API, with pagination state in URL search params.
+- Browser extension (vanilla JavaScript): LinkedIn profile parser and candidate-creation form for the HRM system.
 
-Project 3: Healthcare mobile app. Stack: React Native, Figma.
-- Pixel-perfect UI redesign based on Figma designs.
-
-AI-assisted development (Claude Code CLI, daily):
-- Full development cycle with AI: planning, feature implementation, refactoring, debugging, testing and documentation; reviewing and validating all AI-generated code.
-- Custom Claude Code skills and MCP server integrations (Slack, Trello, GitHub, Jira).
-- AI-driven analysis of large legacy codebases: architecture and dependency mapping, audits, modernization planning.
+AI-assisted development — Claude Code CLI, daily:
+- AI across the development lifecycle: legacy codebase analysis, planning, implementation, refactoring, debugging and documentation, with manual review and validation of all generated code.
+- Custom Claude Code skills and MCP integrations (Slack, Trello, GitHub, Jira).
 
 ## Personal projects (open source on GitHub, with tests, CI/CD and deployment)
-- authkit-next-express: full-stack authentication app (Next.js, Express, PostgreSQL, Prisma, Google OAuth).
-- portfolio-next: this bilingual portfolio site with its own design system (SCSS Modules, Radix Primitives).
-- Warehouse Manager: inventory admin SPA (React 19, Redux Toolkit + RTK Query, TanStack Router/Table/Form, MSW mock API); 664 unit and 16 e2e tests, axe accessibility checks.
+- authkit-next-express: full-stack auth app (Next.js + Express + PostgreSQL, Google OAuth).
+- Warehouse Manager: inventory admin SPA, 664 unit + 16 e2e tests.
+- Cookalong: React Native app with background timers and OS notifications, 517 tests, Maestro E2E.
+- portfolio-next: bilingual site with its own design system.
 
 ## Skills
-- Languages: TypeScript, JavaScript (ES6+), HTML, CSS.
-- Frameworks and build: React (incl. React 19), Next.js (App Router, static generation, server actions), TanStack Router, Vite.
-- Backend: Node.js, Express, REST API, GraphQL, MVC, Prisma, PostgreSQL, Google OAuth (arctic), Resend.
-- Mobile: React Native, React Navigation, native modules (camera, video, audio, biometrics, step counter).
-- State: Redux, Redux Toolkit, RTK Query, redux-saga, MobX.
-- Forms: React Hook Form, TanStack Form, redux-form, Formik. Validation: zod, Yup.
-- Styling: SCSS / SCSS Modules, Tailwind CSS, Bootstrap, design tokens, light/dark theming, responsive mobile-first layout, Figma.
-- UI libraries: shadcn/ui, Radix Primitives, TanStack Table, Recharts, dnd-kit.
-- i18n: i18next, next-intl.
-- Testing and quality: Jest, React Testing Library, Vitest, Playwright, MSW, axe (WCAG 2.1 AA), Lighthouse CI, SEO.
-- Tooling: Git, Git Flow, GitHub Actions, Docker, pnpm monorepo, Vercel, Render, lefthook, Conventional Commits, ESLint, Prettier.
-- AI tools: Claude Code CLI, Gemini, Codex.
+- Core: TypeScript, JavaScript (ES6+), React 19, Next.js (App Router).
+- Backend: Node.js, Express, REST API, Prisma, PostgreSQL.
+- Frontend: Redux Toolkit, RTK Query, redux-saga, React Hook Form, zod, TanStack Router / Table / Form.
+- Mobile: React Native (New Architecture), native modules, App Store / Google Play releases.
+- UI: Tailwind CSS, SCSS Modules, shadcn/ui, Radix Primitives.
+- Testing: Jest, Vitest, React Testing Library, Playwright, Testcontainers.
+- Tools: Git, GitHub Actions, Docker, Vite, Vercel.
+- AI: Claude Code (custom skills, MCP).
 
-## Personal qualities
-- Experience leading teams and taking responsibility for results.
-- Adapts and learns quickly: relocation and work in a foreign-language environment, self-driven transition into IT.
+## Languages
+- Ukrainian — native.
+- English — B2+.
+- Czech — C1.
 
-## Professional training
-- 2022–2024: JavaScript course (3 months), then one year of mentored learning with senior developers on pet projects: React, Redux, redux-form, forms, navigation, state management.
-- Udemy (Maximilian Schwarzmüller): NodeJS – The Complete Guide (MVC, REST APIs, GraphQL, Deno), React – The Complete Guide, React Native – The Practical Guide, Understanding TypeScript.
+## Training
+- 2022–2024: JavaScript course, then a year of mentored learning with senior developers.
+- Udemy (M. Schwarzmüller): React – The Complete Guide, NodeJS – The Complete Guide, React Native – The Practical Guide, Understanding TypeScript.
 `.trim();

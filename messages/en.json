@@ -3,8 +3,8 @@
     "skipLink": "Skip to content"
   },
   "Metadata": {
-    "title": "Oleksandr Perekhrest — Web Engineer",
-    "description": "Oleksandr Perekhrest — web engineer working with React, Next.js, Node.js and React Native. Projects, experience and contacts."
+    "title": "Oleksandr Perekhrest — Full-Stack Developer",
+    "description": "Oleksandr Perekhrest — full-stack developer working with React, Next.js, Node.js and React Native. Projects, experience and contacts."
   },
   "NotFound": {
     "title": "Page not found",
@@ -14,7 +14,7 @@
   "Header": {
     "brand": {
       "name": "Oleksandr Perekhrest",
-      "role": "Web Engineer",
+      "role": "Full-Stack Developer",
       "initials": "OP"
     },
     "nav": {
@@ -39,8 +39,8 @@
     "nameUk": "Українська"
   },
   "Hero": {
-    "title": "Web Engineer",
-    "keywords": ["Full-stack", "React", "Next.js", "Node.js", "React Native"],
+    "title": "Full-Stack Developer",
+    "keywords": ["React", "Next.js", "Node.js", "TypeScript", "PostgreSQL"],
     "lead": "I build web and mobile products end to end — from complex React forms and portals to Node.js APIs, databases and deploys.",
     "contact": "Contact me",
     "cv": {
