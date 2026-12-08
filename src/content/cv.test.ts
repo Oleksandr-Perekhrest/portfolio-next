@@ -23,4 +23,11 @@ describe("cv paths", () => {
             expect(fs.existsSync(fullPath)).toBe(true);
         }
     });
+
+    it("no file in public/cv/ has 'Web-Engineer' in its name", () => {
+        const cvDir = path.join(process.cwd(), "public", "cv");
+        const files = fs.readdirSync(cvDir);
+        const staleFiles = files.filter((f) => f.includes("Web-Engineer"));
+        expect(staleFiles).toEqual([]);
+    });
 });

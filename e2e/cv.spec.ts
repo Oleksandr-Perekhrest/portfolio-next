@@ -2,10 +2,14 @@
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 
-// Paths and filenames from src/content/cv.ts
-const EN_PDF_PATH = "/cv/CV-Perekhrest-Oleksandr-Web-Engineer-EN.pdf";
-const EN_PDF_FILENAME = "CV-Perekhrest-Oleksandr-Web-Engineer-EN.pdf";
-const UK_PDF_FILENAME = "CV-Perekhrest-Oleksandr-Web-Engineer-UA.pdf";
+// local dependencies
+import { getCvPath } from "../src/content/cv";
+
+// Paths and filenames derived from src/content/cv.ts
+const EN_PDF_PATH = getCvPath("en");
+const EN_PDF_FILENAME = EN_PDF_PATH.replace(/^\/cv\//, "");
+const UK_PDF_PATH = getCvPath("uk");
+const UK_PDF_FILENAME = UK_PDF_PATH.replace(/^\/cv\//, "");
 
 test.describe("CV", () => {
     test("Download PDF on /en triggers download with the EN filename", async ({
